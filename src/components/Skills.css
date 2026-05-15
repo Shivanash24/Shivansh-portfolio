@@ -53,7 +53,7 @@
   gap: 12px;
   margin-bottom: 16px;
 }
-.skill-card__icon { font-size: 22px; flex-shrink: 0; }
+.skill-card__icon { color: var(--skill-color, var(--accent)); flex-shrink: 0; }
 .skill-card__info { flex: 1; display: flex; justify-content: space-between; align-items: center; }
 .skill-card__name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
 .skill-card__level {

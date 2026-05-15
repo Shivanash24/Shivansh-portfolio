@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
+import { Box, CheckCircle, Star, GitPullRequest, Calendar, PieChart } from 'lucide-react'
 import './GitHubStats.css'
 
 const statItems = [
-  { label: 'Public Repos',      value: 32,  suffix: '+', icon: '📦', color: '#8b5cf6' },
-  { label: 'Total Commits',     value: 1450, suffix: '+', icon: '✅', color: '#00d4ff' },
-  { label: 'Stars Earned',      value: 85,  suffix: '',  icon: '⭐', color: '#fbbf24' },
-  { label: 'PR\'s Merged',      value: 210, suffix: '+', icon: '🔀', color: '#00ff88' },
+  { label: 'Public Repos',      value: 32,  suffix: '+', icon: Box, color: '#8b5cf6' },
+  { label: 'Total Commits',     value: 1450, suffix: '+', icon: CheckCircle, color: '#00d4ff' },
+  { label: 'Stars Earned',      value: 85,  suffix: '',  icon: Star, color: '#fbbf24' },
+  { label: 'PR\'s Merged',      value: 210, suffix: '+', icon: GitPullRequest, color: '#00ff88' },
 ]
 
 const techUsage = [
@@ -104,7 +105,7 @@ export default function GitHubStats() {
         <div className="github__stats fade-in">
           {statItems.map((s, i) => (
             <div key={s.label} className="github__stat-card glass-card" style={{ '--gh-color': s.color, transitionDelay: `${i * 0.1}s` }}>
-              <span className="github__stat-icon">{s.icon}</span>
+              <s.icon className="github__stat-icon" size={24} />
               <div className="github__stat-num">
                 <Counter value={s.value} suffix={s.suffix} started={started} />
               </div>
@@ -117,7 +118,7 @@ export default function GitHubStats() {
           {/* Contribution heatmap */}
           <div className="github__heatmap-wrap glass-card fade-in">
             <h3 className="github__card-title">
-              <span>📅</span> Contribution Activity
+              <Calendar size={18} /> Contribution Activity
             </h3>
             <div className="github__heatmap">
               {heatmap.current.map((week, wi) => (
@@ -166,7 +167,7 @@ export default function GitHubStats() {
 
             {/* Tech usage */}
             <div className="github__tech-wrap glass-card">
-              <h3 className="github__card-title"><span>📊</span> Language Usage</h3>
+              <h3 className="github__card-title"><PieChart size={18} /> Language Usage</h3>
               <div className="github__tech-list">
                 {techUsage.map(t => (
                   <div key={t.name} className="github__tech-item">

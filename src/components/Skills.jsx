@@ -1,21 +1,26 @@
 import { useRef, useEffect, useState, useMemo } from 'react'
+import { 
+  Atom, Code2, FileCode, Layers, Server, 
+  Zap, Database, Link as LinkIcon, ShoppingBag, 
+  Droplets, Music, GitBranch, PenTool, Terminal, Target 
+} from 'lucide-react'
 import './Skills.css'
 
 const skills = [
-  { name: 'React',       icon: '⚛️', level: 95, color: '#61dafb', cat: 'Frontend' },
-  { name: 'JavaScript',  icon: '🟨', level: 92, color: '#f7df1e', cat: 'Frontend' },
-  { name: 'HTML / CSS',  icon: '🎨', level: 96, color: '#e44d26', cat: 'Frontend' },
-  { name: 'Next.js',     icon: '▲',  level: 82, color: '#fff',    cat: 'Frontend' },
-  { name: 'Node.js',     icon: '🟢', level: 88, color: '#68a063', cat: 'Backend' },
-  { name: 'Express.js',  icon: '⚡', level: 85, color: '#ccc',    cat: 'Backend' },
-  { name: 'MongoDB',     icon: '🍃', level: 82, color: '#47a248', cat: 'Backend' },
-  { name: 'REST APIs',   icon: '🔗', level: 90, color: '#00d4ff', cat: 'Backend' },
-  { name: 'Shopify',     icon: '🛍️', level: 90, color: '#96bf48', cat: 'Shopify' },
-  { name: 'Liquid',      icon: '💧', level: 85, color: '#96bf48', cat: 'Shopify' },
-  { name: 'Remix',       icon: '🎸', level: 80, color: '#7c3aed', cat: 'Shopify' },
-  { name: 'Git / GitHub',icon: '🐙', level: 92, color: '#fff',    cat: 'Tools' },
-  { name: 'Figma',       icon: '🎯', level: 75, color: '#f24e1e', cat: 'Tools' },
-  { name: 'Python',      icon: '🐍', level: 72, color: '#3776ab', cat: 'Tools' },
+  { name: 'React',       icon: Atom,         level: 95, color: '#61dafb', cat: 'Frontend' },
+  { name: 'JavaScript',  icon: Code2,        level: 92, color: '#f7df1e', cat: 'Frontend' },
+  { name: 'HTML / CSS',  icon: FileCode,     level: 96, color: '#e44d26', cat: 'Frontend' },
+  { name: 'Next.js',     icon: Layers,       level: 82, color: '#fff',    cat: 'Frontend' },
+  { name: 'Node.js',     icon: Server,       level: 88, color: '#68a063', cat: 'Backend' },
+  { name: 'Express.js',  icon: Zap,          level: 85, color: '#ccc',    cat: 'Backend' },
+  { name: 'MongoDB',     icon: Database,     level: 82, color: '#47a248', cat: 'Backend' },
+  { name: 'REST APIs',   icon: LinkIcon,     level: 90, color: '#00d4ff', cat: 'Backend' },
+  { name: 'Shopify',     icon: ShoppingBag,  level: 90, color: '#96bf48', cat: 'Shopify' },
+  { name: 'Liquid',      icon: Droplets,     level: 85, color: '#96bf48', cat: 'Shopify' },
+  { name: 'Remix',       icon: Music,        level: 80, color: '#7c3aed', cat: 'Shopify' },
+  { name: 'Git / GitHub',icon: GitBranch,    level: 92, color: '#fff',    cat: 'Tools' },
+  { name: 'Figma',       icon: PenTool,      level: 75, color: '#f24e1e', cat: 'Tools' },
+  { name: 'Python',      icon: Terminal,     level: 72, color: '#3776ab', cat: 'Tools' },
 ]
 
 function SkillCard({ skill, delay }) {
@@ -34,7 +39,7 @@ function SkillCard({ skill, delay }) {
   return (
     <div className="skill-card glass-card fade-in" style={{ transitionDelay: delay, '--skill-color': skill.color }}>
       <div className="skill-card__header">
-        <span className="skill-card__icon">{skill.icon}</span>
+        <skill.icon className="skill-card__icon" size={24} />
         <div className="skill-card__info">
           <span className="skill-card__name">{skill.name}</span>
           <span className="skill-card__level">{skill.level}%</span>

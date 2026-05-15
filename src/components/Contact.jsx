@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react'
 import emailjs from '@emailjs/browser'
 import { motion } from 'framer-motion'
+import { Rocket, AlertTriangle, Check, Mail, MessageSquare, Clock, Send } from 'lucide-react'
 import './Contact.css'
 
 // Replace these with your actual EmailJS credentials
@@ -98,15 +99,13 @@ export default function Contact() {
                 {/* Email */}
                 <button className="contact__info-item" onClick={copyEmail} title="Click to copy">
                   <div className="contact__info-icon">
-                    <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
-                    </svg>
+                    <Mail size={18} strokeWidth={2} />
                   </div>
                   <div>
                     <p className="contact__info-label">Email</p>
                     <p className="contact__info-value">shivanshpareek3@gmail.com</p>
                   </div>
-                  <span className="contact__copy-indicator">{copied ? '✓ Copied!' : 'Copy'}</span>
+                  <span className="contact__copy-indicator">{copied ? <><Check size={12} /> Copied!</> : 'Copy'}</span>
                 </button>
 
                 {/* WhatsApp */}
@@ -126,9 +125,7 @@ export default function Contact() {
                 {/* Response time */}
                 <div className="contact__info-item contact__info-item--static">
                   <div className="contact__info-icon">
-                    <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
-                      <circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/>
-                    </svg>
+                    <Clock size={18} strokeWidth={2} />
                   </div>
                   <div>
                     <p className="contact__info-label">Response Time</p>
@@ -152,7 +149,7 @@ export default function Contact() {
                 <span className="terminal__title">quick-connect.sh</span>
               </div>
               <div className="terminal__line"><span className="terminal__prompt">❯ </span><span className="terminal__cmd">ping shivansh</span></div>
-              <div className="terminal__line"><span className="terminal__success">✓ Developer is online and available</span></div>
+              <div className="terminal__line"><span className="terminal__success"><Check size={14} /> Developer is online and available</span></div>
               <div className="terminal__line"><span className="terminal__prompt">❯ </span><span className="terminal__cmd">status --work</span></div>
               <div className="terminal__line" style={{ color: 'var(--accent-green)' }}>Open to: Freelance / Contract / Full-time</div>
               <div className="terminal__line"><span className="terminal__prompt">❯ </span><span className="terminal__cursor" /></div>
@@ -169,7 +166,9 @@ export default function Contact() {
           >
             {status === 'success' ? (
               <div className="glass-card contact__success">
-                <div className="contact__success-icon">🚀</div>
+                <div className="contact__success-icon">
+                  <Rocket size={48} strokeWidth={1.5} />
+                </div>
                 <h3>Message Sent!</h3>
                 <p>Thanks for reaching out, {formData.name || 'friend'}! I'll get back to you within 24 hours.</p>
                 <button className="btn-primary" onClick={() => setStatus('idle')}>Send Another</button>
@@ -249,7 +248,7 @@ export default function Contact() {
                     {status === 'loading' ? (
                       <><span className="contact__spinner" aria-hidden="true" />Sending...</>
                     ) : (
-                      <><svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Send Message</>
+                      <><Send size={16} strokeWidth={2} />Send Message</>
                     )}
                   </button>
                   <button type="button" className="btn-secondary" onClick={handleWhatsApp}>
@@ -260,7 +259,7 @@ export default function Contact() {
 
                 {status === 'error' && (
                   <p className="contact__send-error" role="alert">
-                    ⚠️ Something went wrong. Please try via WhatsApp or email directly.
+                    <AlertTriangle size={16} /> Something went wrong. Please try via WhatsApp or email directly.
                   </p>
                 )}
 

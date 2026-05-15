@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useInView } from 'framer-motion'
+import { Calendar, Rocket, Star, Terminal, Check } from 'lucide-react'
 import './About.css'
 
 import profileStyled from '../assets/profile-styled.png'
 
 const stats = [
-  { num: 3,  suffix: '+', label: 'Years of Experience', icon: '🗓️' },
-  { num: 25, suffix: '+', label: 'Projects Delivered',   icon: '🚀' },
-  { num: 15, suffix: '+', label: 'Happy Clients',        icon: '⭐' },
-  { num: 1.2, suffix: 'k+', label: 'Contributions',     icon: '💻' },
+  { num: 3,  suffix: '+', label: 'Years of Experience', icon: Calendar },
+  { num: 25, suffix: '+', label: 'Projects Delivered',   icon: Rocket },
+  { num: 15, suffix: '+', label: 'Happy Clients',        icon: Star },
+  { num: 1.2, suffix: 'k+', label: 'Contributions',     icon: Terminal },
 ]
 
 function useCounter(target, duration = 2000, started) {
@@ -37,7 +38,9 @@ function StatCard({ stat, started, delay }) {
       viewport={{ once: true }}
       transition={{ duration: 0.6, delay: delay }}
     >
-      <div className="about__stat-icon">{stat.icon}</div>
+      <div className="about__stat-icon">
+        <stat.icon size={24} strokeWidth={1.5} />
+      </div>
       <div className="about__stat-number">
         {count}<span className="about__stat-suffix">{stat.suffix}</span>
       </div>
@@ -83,10 +86,10 @@ export default function About() {
 
           <div className="about__highlights">
             {[
-              '🚀 Expert in Shopify App Development (Remix/Node)',
-              '💎 Crafting Ultra-Premium React Interfaces',
-              '🛠️ Scalable Backend Systems with MongoDB & SQL',
-              '📈 Focused on User Engagement & Performance',
+              'Expert in Shopify App Development (Remix/Node)',
+              'Crafting Ultra-Premium React Interfaces',
+              'Scalable Backend Systems with MongoDB & SQL',
+              'Focused on User Engagement & Performance',
             ].map((item, i) => (
               <motion.div 
                 key={i} 
@@ -96,7 +99,9 @@ export default function About() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: 0.3 + (i * 0.1) }}
               >
-                <div className="about__highlight-dot" />
+                <div className="about__highlight-dot">
+                  <Check size={12} strokeWidth={3} />
+                </div>
                 <span>{item}</span>
               </motion.div>
             ))}

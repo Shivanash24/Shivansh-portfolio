@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Atom, Server, ShoppingBag, Database } from 'lucide-react'
 import { motion } from 'framer-motion'
 import Hero3DBackground from './Hero3DBackground'
 import Hero3DObject from './Hero3DObject'
@@ -13,10 +14,10 @@ const roles = [
 ]
 
 const techBadges = [
-  { label: 'React',    color: '#61dafb', icon: '⚛️' },
-  { label: 'Node.js',  color: '#68a063', icon: '🟢' },
-  { label: 'Shopify',  color: '#96bf48', icon: '🛍️' },
-  { label: 'MongoDB',  color: '#47a248', icon: '🍃' },
+  { label: 'React',    color: '#61dafb', icon: Atom },
+  { label: 'Node.js',  color: '#68a063', icon: Server },
+  { label: 'Shopify',  color: '#96bf48', icon: ShoppingBag },
+  { label: 'MongoDB',  color: '#47a248', icon: Database },
 ]
 
 export default function Hero() {
@@ -192,7 +193,7 @@ export default function Hero() {
             {/* Floating tech badges */}
             {techBadges.map((b, i) => (
               <div key={b.label} className={`hero__float-badge hero__float-badge--${i + 1}`} style={{ '--badge-color': b.color }}>
-                <span>{b.icon}</span>
+                <span><b.icon size={16} /></span>
                 {b.label}
               </div>
             ))}

@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import { Briefcase, ShoppingBag, Sparkles, Check } from 'lucide-react'
 import './Experience.css'
 
 const experiences = [
@@ -14,7 +15,7 @@ const experiences = [
       'Built custom REST APIs and backend services',
       'Optimized frontend performance to 95+ Lighthouse scores',
     ],
-    icon: '💻', accent: '#8b5cf6',
+    icon: Briefcase, accent: '#8b5cf6',
   },
   {
     id: 2,
@@ -28,7 +29,7 @@ const experiences = [
       'Implemented subscription billing with Shopify Billing API',
       'Built Theme App Extensions for storefront injection',
     ],
-    icon: '🛍️', accent: '#00ff88',
+    icon: ShoppingBag, accent: '#00ff88',
   },
   {
     id: 3,
@@ -42,7 +43,7 @@ const experiences = [
       'Integrated e-commerce functionality',
       'Achieved 40% improvement in page load speed',
     ],
-    icon: '✨', accent: '#ff006e',
+    icon: Sparkles, accent: '#ff006e',
   },
 ]
 
@@ -88,7 +89,9 @@ export default function Experience() {
                   transition={{ type: 'spring', bounce: 0.5, delay: (i * 0.2) + 0.3 }}
                 >
                   <div className="experience__dot-ring" />
-                  <span className="experience__dot-icon">{exp.icon}</span>
+                  <span className="experience__dot-icon">
+                    <exp.icon size={16} strokeWidth={2.5} />
+                  </span>
                 </motion.div>
                 {i < experiences.length - 1 && <div className="experience__line" />}
               </div>
@@ -116,7 +119,9 @@ export default function Experience() {
                 <ul className="experience__highlights">
                   {exp.highlights.map((h, idx) => (
                     <li key={idx} className="experience__highlight">
-                      <span className="experience__check" aria-hidden="true">✓</span>
+                      <span className="experience__check" aria-hidden="true">
+                        <Check size={12} strokeWidth={3} />
+                      </span>
                       {h}
                     </li>
                   ))}

@@ -1,8 +1,9 @@
+import { ShoppingBag, Atom, Palette, Cpu, Rocket } from 'lucide-react'
 import './Services.css'
 
 const services = [
   {
-    icon: '🛍️',
+    icon: ShoppingBag,
     title: 'Shopify App Development',
     desc: 'Specializing in building robust, high-performance Shopify apps using the latest Remix and Node.js frameworks. I handle everything from backend logic and database management to seamless storefront injection and subscription billing.',
     features: ['Custom Admin Apps', 'Theme Extensions', 'Billing API Integration', 'GDPR Compliance'],
@@ -10,7 +11,7 @@ const services = [
     delay: '0s',
   },
   {
-    icon: '⚛️',
+    icon: Atom,
     title: 'Custom Web Solutions',
     desc: 'Building scalable, performance-optimized web applications with React, Next.js, and modern state management. I focus on creating liquid-smooth user interfaces that provide an exceptional experience across all devices.',
     features: ['React / Next.js', 'Redux / Context API', 'Advanced Animations', 'PWA Development'],
@@ -18,7 +19,7 @@ const services = [
     delay: '0.1s',
   },
   {
-    icon: '🎨',
+    icon: Palette,
     title: 'UI/UX Design Systems',
     desc: 'Designing and implementing comprehensive design systems and high-fidelity user interfaces. I bridge the gap between creative vision and technical implementation using Figma and pixel-perfect CSS.',
     features: ['Figma to React', 'Design Systems', 'Micro-interactions', 'Responsive Layouts'],
@@ -26,7 +27,7 @@ const services = [
     delay: '0.2s',
   },
   {
-    icon: '⚡',
+    icon: Cpu,
     title: 'Full Stack Engineering',
     desc: 'Developing end-to-end applications with secure Node.js backends and flexible MongoDB or SQL databases. I ensure your data is safe, your APIs are fast, and your architecture is built to scale.',
     features: ['Node.js & Express', 'MongoDB / PostgreSQL', 'Secure Auth (JWT)', 'API Documentation'],
@@ -34,7 +35,7 @@ const services = [
     delay: '0.3s',
   },
   {
-    icon: '🚀',
+    icon: Rocket,
     title: 'SaaS Architecture',
     desc: 'Helping startups and businesses launch their SaaS products with a solid foundation. From multi-tenancy architecture to payment gateway integration (Stripe/PayPal), I build products that are ready for growth.',
     features: ['Multi-tenancy', 'Stripe Integration', 'Cloud Hosting', 'Analytics Setup'],
@@ -66,7 +67,7 @@ export default function Services() {
               style={{ '--svc-accent': s.accent, transitionDelay: s.delay }}
             >
               <div className="service-card__icon-wrap">
-                <span className="service-card__icon">{s.icon}</span>
+                <s.icon className="service-card__icon" size={32} strokeWidth={1.5} />
                 <div className="service-card__icon-glow" />
               </div>
               <h3 className="service-card__title">{s.title}</h3>

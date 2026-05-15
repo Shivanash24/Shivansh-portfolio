@@ -13,18 +13,26 @@ import Services from './components/Services'
 import Testimonials from './components/Testimonials'
 import GitHubStats from './components/GitHubStats'
 import Contact from './components/Contact'
+import TerminalSection from './components/TerminalSection'
 import WhatsAppButton from './components/WhatsAppButton'
 import Footer from './components/Footer'
+import Loader from './components/Loader'
+import AudioToggle from './components/AudioToggle'
+import { useState } from 'react'
 
 function App() {
   const { dotRef, ringRef } = useCursor()
+  const [isLoaded, setIsLoaded] = useState(false)
   useScrollReveal()
   useSmoothScroll()
 
   return (
-    <div className="app">
-      {/* Custom cursor */}
-      <div className="cursor-dot" ref={dotRef} />
+    <>
+      {!isLoaded && <Loader onLoadingComplete={() => setIsLoaded(true)} />}
+      
+      <div className={`app ${isLoaded ? 'loaded' : ''}`} style={{ opacity: isLoaded ? 1 : 0, transition: 'opacity 0.5s ease-in' }}>
+        {/* Custom cursor */}
+        <div className="cursor-dot" ref={dotRef} />
       <div className="cursor-ring" ref={ringRef} />
 
       <ScrollProgress />
@@ -39,12 +47,15 @@ function App() {
         <Services />
         <Testimonials />
         <GitHubStats />
+        <TerminalSection />
         <Contact />
       </main>
 
       <Footer />
       <WhatsAppButton />
+      <AudioToggle />
     </div>
+    </>
   )
 }
 

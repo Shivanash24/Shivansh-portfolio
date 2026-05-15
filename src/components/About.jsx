@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { motion, useInView } from 'framer-motion'
 import './About.css'
 
 import profileStyled from '../assets/profile-styled.png'
@@ -29,25 +30,25 @@ function useCounter(target, duration = 2000, started) {
 function StatCard({ stat, started, delay }) {
   const count = useCounter(stat.num, 1800, started)
   return (
-    <div className="about__stat-card glass-card scale-in" style={{ transitionDelay: delay }}>
+    <motion.div 
+      className="about__stat-card glass-card"
+      initial={{ opacity: 0, scale: 0.8 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.6, delay: delay }}
+    >
       <div className="about__stat-icon">{stat.icon}</div>
       <div className="about__stat-number">
         {count}<span className="about__stat-suffix">{stat.suffix}</span>
       </div>
       <div className="about__stat-label">{stat.label}</div>
-    </div>
+    </motion.div>
   )
 }
 
 export default function About() {
   const sectionRef = useRef(null)
-  const [started, setStarted] = useState(false)
-
-  useEffect(() => {
-    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) setStarted(true) }, { threshold: 0.3 })
-    if (sectionRef.current) obs.observe(sectionRef.current)
-    return () => obs.disconnect()
-  }, [])
+  const isInView = useInView(sectionRef, { once: true, margin: "-100px" })
 
   return (
     <section className="section about-section" id="about" ref={sectionRef}>
@@ -56,7 +57,13 @@ export default function About() {
 
       <div className="container about__container">
         {/* Left — text */}
-        <div className="about__text slide-in-left">
+        <motion.div 
+          className="about__text"
+          initial={{ opacity: 0, x: -50 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8 }}
+        >
           <p className="section-label">About Me</p>
           <h2 className="section-title">
             Crafting Digital<br />
@@ -81,14 +88,27 @@ export default function About() {
               '🛠️ Scalable Backend Systems with MongoDB & SQL',
               '📈 Focused on User Engagement & Performance',
             ].map((item, i) => (
-              <div key={i} className="about__highlight-item">
+              <motion.div 
+                key={i} 
+                className="about__highlight-item"
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: 0.3 + (i * 0.1) }}
+              >
                 <div className="about__highlight-dot" />
                 <span>{item}</span>
-              </div>
+              </motion.div>
             ))}
           </div>
 
-          <div className="about__actions">
+          <motion.div 
+            className="about__actions"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: 0.8 }}
+          >
             <a
               href="/resume.pdf"
               download
@@ -104,24 +124,36 @@ export default function About() {
               <span className="about__avail-dot" />
               Available for new projects
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
 
         {/* Right — stats bento grid */}
-        <div className="about__stats slide-in-right">
+        <motion.div 
+          className="about__stats"
+          initial={{ opacity: 0, x: 50 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8 }}
+        >
           <div className="about__stats-grid">
             {stats.map((stat, i) => (
               <StatCard
                 key={stat.label}
                 stat={stat}
-                started={started}
-                delay={`${i * 0.12}s`}
+                started={isInView}
+                delay={i * 0.12}
               />
             ))}
           </div>
 
           {/* Profile card */}
-          <div className="about__profile-card glass-card fade-in">
+          <motion.div 
+            className="about__profile-card glass-card"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.5 }}
+          >
             <div className="about__profile-avatar">
               <img src={profileStyled} alt="Shivansh Pareek" className="about__profile-img" />
               <div className="about__profile-avatar-ring" />
@@ -135,8 +167,8 @@ export default function About() {
                 <span className="badge">SaaS Dev</span>
               </div>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       </div>
     </section>
   )

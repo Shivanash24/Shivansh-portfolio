@@ -58,28 +58,53 @@ const projects = [
   },
 ]
 
+import { motion, useMotionValue, useTransform } from 'framer-motion';
+
 function ProjectCard({ project, delay }) {
-  const cardRef = useRef(null)
+  const x = useMotionValue(0.5);
+  const y = useMotionValue(0.5);
+
+  const rotateX = useTransform(y, [0, 1], [15, -15]);
+  const rotateY = useTransform(x, [0, 1], [-15, 15]);
 
   const handleMouseMove = (e) => {
-    const card = cardRef.current
-    if (!card) return
-    const rect = card.getBoundingClientRect()
-    const x = ((e.clientX - rect.left) / rect.width) * 100
-    const y = ((e.clientY - rect.top) / rect.height) * 100
-    card.style.setProperty('--spotlight-x', x + '%')
-    card.style.setProperty('--spotlight-y', y + '%')
-    card.style.setProperty('--spotlight-opacity', '1')
-  }
-  const handleMouseLeave = () => {
-    if (cardRef.current) cardRef.current.style.setProperty('--spotlight-opacity', '0')
-  }
+    const rect = e.currentTarget.getBoundingClientRect();
+    
+    // Spotlight variables
+    const spotX = ((e.clientX - rect.left) / rect.width) * 100;
+    const spotY = ((e.clientY - rect.top) / rect.height) * 100;
+    e.currentTarget.style.setProperty('--spotlight-x', spotX + '%');
+    e.currentTarget.style.setProperty('--spotlight-y', spotY + '%');
+    e.currentTarget.style.setProperty('--spotlight-opacity', '1');
+
+    // 3D Tilt variables
+    const mouseX = e.clientX - rect.left;
+    const mouseY = e.clientY - rect.top;
+    const xPct = mouseX / rect.width;
+    const yPct = mouseY / rect.height;
+    x.set(xPct);
+    y.set(yPct);
+  };
+
+  const handleMouseLeave = (e) => {
+    e.currentTarget.style.setProperty('--spotlight-opacity', '0');
+    x.set(0.5);
+    y.set(0.5);
+  };
 
   return (
-    <article
-      ref={cardRef}
-      className={`project-card glass-card fade-in${project.featured ? ' project-card--featured' : ''}${project.size === 'large' ? ' project-card--large' : ''}`}
-      style={{ transitionDelay: delay, '--project-accent': project.accent }}
+    <motion.article
+      className={`project-card glass-card${project.featured ? ' project-card--featured' : ''}${project.size === 'large' ? ' project-card--large' : ''}`}
+      style={{ 
+        '--project-accent': project.accent,
+        rotateX,
+        rotateY,
+        transformPerspective: 1000
+      }}
+      initial={{ opacity: 0, y: 50 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-50px" }}
+      transition={{ duration: 0.6, delay: parseFloat(delay) }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
     >
@@ -128,7 +153,7 @@ function ProjectCard({ project, delay }) {
 
       {/* Accent border bottom */}
       <div className="project-card__accent-line" />
-    </article>
+    </motion.article>
   )
 }
 

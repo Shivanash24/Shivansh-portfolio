@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion'
 import './Experience.css'
 
 const experiences = [
@@ -50,7 +51,13 @@ export default function Experience() {
     <section className="section experience-section" id="experience">
       <div className="exp__orb" aria-hidden="true" />
       <div className="container">
-        <div className="experience__header fade-in">
+        <motion.div 
+          className="experience__header"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8 }}
+        >
           <p className="section-label">Career</p>
           <h2 className="section-title">
             Professional <span className="gradient-text">Journey</span>
@@ -58,22 +65,40 @@ export default function Experience() {
           <p className="section-subtitle">
             A track record of building impactful products and growing as a developer.
           </p>
-        </div>
+        </motion.div>
 
         <div className="experience__timeline">
           {experiences.map((exp, i) => (
-            <div key={exp.id} className={`experience__item fade-in fade-in-delay-${i + 1}`} style={{ '--exp-accent': exp.accent }}>
+            <motion.div 
+              key={exp.id} 
+              className="experience__item" 
+              style={{ '--exp-accent': exp.accent }}
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, margin: "-50px" }}
+              transition={{ duration: 0.6, delay: i * 0.2 }}
+            >
               {/* Timeline spine */}
               <div className="experience__spine">
-                <div className="experience__dot">
+                <motion.div 
+                  className="experience__dot"
+                  initial={{ scale: 0 }}
+                  whileInView={{ scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ type: 'spring', bounce: 0.5, delay: (i * 0.2) + 0.3 }}
+                >
                   <div className="experience__dot-ring" />
                   <span className="experience__dot-icon">{exp.icon}</span>
-                </div>
+                </motion.div>
                 {i < experiences.length - 1 && <div className="experience__line" />}
               </div>
 
               {/* Card */}
-              <div className="glass-card experience__card">
+              <motion.div 
+                className="glass-card experience__card"
+                whileHover={{ y: -5, boxShadow: `0 10px 30px -10px ${exp.accent}40` }}
+                transition={{ duration: 0.2 }}
+              >
                 <div className="experience__card-accent" />
                 <div className="experience__card-top">
                   <div className="experience__meta">
@@ -96,8 +121,8 @@ export default function Experience() {
                     </li>
                   ))}
                 </ul>
-              </div>
-            </div>
+              </motion.div>
+            </motion.div>
           ))}
         </div>
       </div>

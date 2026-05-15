@@ -1,7 +1,9 @@
 import { useState, useRef } from 'react'
 import emailjs from '@emailjs/browser'
+import { motion } from 'framer-motion'
 import './Contact.css'
 
+// Replace these with your actual EmailJS credentials
 const EMAILJS_SERVICE_ID  = 'YOUR_SERVICE_ID'
 const EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID'
 const EMAILJS_PUBLIC_KEY  = 'YOUR_PUBLIC_KEY'
@@ -64,7 +66,13 @@ export default function Contact() {
       <div className="contact__orb contact__orb--2" aria-hidden="true" />
 
       <div className="container">
-        <div className="contact__header fade-in">
+        <motion.div 
+          className="contact__header"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8 }}
+        >
           <p className="section-label">Get In Touch</p>
           <h2 className="section-title">
             Let's Build Something <span className="gradient-text">Amazing</span>
@@ -72,11 +80,17 @@ export default function Contact() {
           <p className="section-subtitle">
             Have a project in mind? I'm available for freelance work, Shopify development, and full-stack projects.
           </p>
-        </div>
+        </motion.div>
 
         <div className="contact__grid">
           {/* Info panel */}
-          <div className="contact__info slide-in-left">
+          <motion.div 
+            className="contact__info"
+            initial={{ opacity: 0, x: -50 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+          >
             <div className="glass-card contact__info-card">
               <h3 className="contact__info-title">Contact Info</h3>
 
@@ -143,10 +157,16 @@ export default function Contact() {
               <div className="terminal__line" style={{ color: 'var(--accent-green)' }}>Open to: Freelance / Contract / Full-time</div>
               <div className="terminal__line"><span className="terminal__prompt">❯ </span><span className="terminal__cursor" /></div>
             </div>
-          </div>
+          </motion.div>
 
           {/* Form */}
-          <div className="contact__form-wrap slide-in-right">
+          <motion.div 
+            className="contact__form-wrap"
+            initial={{ opacity: 0, x: 50 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+          >
             {status === 'success' ? (
               <div className="glass-card contact__success">
                 <div className="contact__success-icon">🚀</div>
@@ -247,7 +267,7 @@ export default function Contact() {
                 <input type="hidden" name="to_name" value="Shivansh" />
               </form>
             )}
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

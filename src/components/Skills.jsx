@@ -1,4 +1,4 @@
-import { useRef, useEffect } from 'react'
+import { useRef, useEffect, useState, useMemo } from 'react'
 import './Skills.css'
 
 const skills = [
@@ -50,6 +50,65 @@ function SkillCard({ skill, delay }) {
 
 const techCloud = ['TypeScript','Vite','Docker','Vercel','Redis','GraphQL','Tailwind','Webpack','ESLint','Prisma','AWS S3','Postman']
 
+import { Canvas, useFrame } from '@react-three/fiber'
+import { Text, TrackballControls } from '@react-three/drei'
+import * as THREE from 'three'
+import { motion } from 'framer-motion'
+
+function Word({ children, ...props }) {
+  const color = new THREE.Color()
+  const fontProps = { fontSize: 2.5, letterSpacing: -0.05, lineHeight: 1, 'material-toneMapped': false }
+  const ref = useRef()
+  const [hovered, setHovered] = useState(false)
+  const over = (e) => (e.stopPropagation(), setHovered(true))
+  const out = () => setHovered(false)
+  
+  useFrame(() => {
+    if (ref.current) {
+      ref.current.material.color.lerp(color.set(hovered ? '#00d4ff' : '#8b5cf6'), 0.1)
+    }
+  })
+  
+  return (
+    <Text ref={ref} onPointerOver={over} onPointerOut={out} {...props} {...fontProps}>
+      {children}
+    </Text>
+  )
+}
+
+function Cloud({ count = 8, radius = 20 }) {
+  const words = useMemo(() => {
+    const temp = []
+    const spherical = new THREE.Spherical()
+    const phiSpan = Math.PI / (count + 1)
+    const thetaSpan = (Math.PI * 2) / count
+    const skillsList = [...skills.map(s => s.name), ...techCloud]
+    
+    let index = 0
+    for (let i = 1; i < count + 1; i++) {
+      for (let j = 0; j < count; j++) {
+        temp.push([new THREE.Vector3().setFromSpherical(spherical.set(radius, phiSpan * i, thetaSpan * j)), skillsList[index % skillsList.length]])
+        index++
+      }
+    }
+    return temp
+  }, [count, radius])
+  
+  const ref = useRef()
+  useFrame((state, delta) => {
+    if (ref.current) {
+      ref.current.rotation.y -= delta / 5
+      ref.current.rotation.x -= delta / 7
+    }
+  })
+
+  return (
+    <group ref={ref}>
+      {words.map(([pos, word], index) => <Word key={index} position={pos}>{word}</Word>)}
+    </group>
+  )
+}
+
 export default function Skills() {
   return (
     <section className="section skills-section" id="skills">
@@ -58,7 +117,13 @@ export default function Skills() {
       <div className="skills__orb skills__orb--2" aria-hidden="true" />
 
       <div className="container">
-        <div className="skills__header fade-in">
+        <motion.div 
+          className="skills__header"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8 }}
+        >
           <p className="section-label">Expertise</p>
           <h2 className="section-title">
             Technical <span className="gradient-text">Arsenal</span>
@@ -66,23 +131,46 @@ export default function Skills() {
           <p className="section-subtitle">
             A curated stack of technologies I use to build exceptional digital products.
           </p>
-        </div>
+        </motion.div>
 
-        <div className="skills__grid">
-          {skills.map((skill, i) => (
-            <SkillCard key={skill.name} skill={skill} delay={`${(i % 7) * 0.07}s`} />
-          ))}
+        <div className="skills__layout" style={{ display: 'flex', flexWrap: 'wrap', gap: '40px', marginTop: '40px' }}>
+          <div className="skills__grid" style={{ flex: '1 1 500px' }}>
+            {skills.map((skill, i) => (
+              <SkillCard key={skill.name} skill={skill} delay={`${(i % 7) * 0.07}s`} />
+            ))}
+          </div>
+          
+          <motion.div 
+            className="skills__sphere-container" 
+            style={{ flex: '1 1 400px', height: '500px', minHeight: '400px', background: 'rgba(255,255,255,0.02)', borderRadius: '24px', border: '1px solid rgba(139,92,246,0.1)' }}
+            initial={{ opacity: 0, scale: 0.8 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 1 }}
+          >
+            <Canvas camera={{ position: [0, 0, 35], fov: 90 }}>
+              <fog attach="fog" args={['#050510', 0, 80]} />
+              <Cloud count={4} radius={20} />
+              <TrackballControls noZoom />
+            </Canvas>
+          </motion.div>
         </div>
 
         {/* Tech cloud */}
-        <div className="skills__cloud fade-in">
+        <motion.div 
+          className="skills__cloud"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8, delay: 0.4 }}
+        >
           <p className="skills__cloud-label">Also familiar with:</p>
           <div className="skills__cloud-list">
             {techCloud.map(tech => (
               <span key={tech} className="badge skills__cloud-badge">{tech}</span>
             ))}
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   )

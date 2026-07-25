@@ -20,7 +20,13 @@ const TerminalSection = () => {
   const [input, setInput] = useState('');
   const endRef = useRef(null);
 
+  const isInitialMount = useRef(true);
+
   useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [history]);
 

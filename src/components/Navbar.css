@@ -36,10 +36,11 @@
   margin-right: auto;
 }
 .navbar__logo-img {
-  height: 38px;
-  width: 38px;
+  height: 70px;
+  width: auto;
+  max-width: 250px;
   object-fit: contain;
-  border-radius: 10px;
+  border-radius: 8px;
   filter: drop-shadow(0 0 8px rgba(139,92,246,0.5));
   transition: filter 0.2s, transform 0.2s;
 }

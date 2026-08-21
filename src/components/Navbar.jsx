@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from 'react'
-import logo from '../assets/logo.png'
 import './Navbar.css'
 
 const navLinks = [
@@ -53,8 +52,7 @@ export default function Navbar() {
       <div className="navbar__container">
         {/* Logo */}
         <a className="navbar__logo" href="#hero" onClick={handleNavClick}>
-          <img src={logo} alt="SP Logo" className="navbar__logo-img" />
-          <span className="navbar__logo-text">Shivansh<span className="navbar__logo-dot">.</span></span>
+          <img src="/SWS logo.png" alt="SWS Logo" className="navbar__logo-img" />
         </a>
 
         {/* Desktop nav */}

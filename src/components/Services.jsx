@@ -1,4 +1,4 @@
-import { ShoppingBag, Atom, Palette, Cpu, Rocket } from 'lucide-react'
+import { ShoppingBag, Atom, Palette, Cpu, Rocket, TrendingUp, Share2 } from 'lucide-react'
 import './Services.css'
 
 const services = [
@@ -41,6 +41,22 @@ const services = [
     features: ['Multi-tenancy', 'Stripe Integration', 'Cloud Hosting', 'Analytics Setup'],
     accent: '#00d4ff',
     delay: '0.4s',
+  },
+  {
+    icon: TrendingUp,
+    title: 'Digital Marketing',
+    desc: 'Driving brand awareness and revenue growth through data-driven digital marketing strategies. I help businesses optimize their online presence and reach their target audience effectively.',
+    features: ['SEO Optimization', 'Email Marketing', 'Google Ads', 'Content Strategy'],
+    accent: '#fbbf24',
+    delay: '0.5s',
+  },
+  {
+    icon: Share2,
+    title: 'Social Media Marketing',
+    desc: 'Building strong communities and engaging audiences across major social platforms. From content creation to targeted ad campaigns, I help elevate your brand voice.',
+    features: ['Campaign Management', 'Content Creation', 'Audience Growth', 'Social Analytics'],
+    accent: '#f43f5e',
+    delay: '0.6s',
   },
 ]
 

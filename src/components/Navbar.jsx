@@ -52,7 +52,7 @@ export default function Navbar() {
       <div className="navbar__container">
         {/* Logo */}
         <a className="navbar__logo" href="#hero" onClick={handleNavClick}>
-          <img src="/SWS logo.png" alt="SWS Logo" className="navbar__logo-img" />
+          <img src="/ChatGPT Image Aug 21, 2026 at 12_20_00 PM.png" alt="Logo" className="navbar__logo-img" />
         </a>
 
         {/* Desktop nav */}

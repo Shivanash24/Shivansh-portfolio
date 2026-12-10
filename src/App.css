@@ -1,5 +1,4 @@
-/* App.css — minimal, layout-level only */
-.app {
-  min-height: 100vh;
+.studio-main {
   position: relative;
+  z-index: 2;
 }

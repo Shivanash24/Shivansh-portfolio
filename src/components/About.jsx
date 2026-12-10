@@ -1,179 +1,204 @@
-import { useEffect, useRef, useState } from 'react'
-import { motion, useInView } from 'framer-motion'
-import { Calendar, Rocket, Star, Terminal, Check } from 'lucide-react'
+import { useRef } from 'react'
+import { motion, useScroll, useTransform } from 'framer-motion'
+import { GraduationCap, Code2, ShoppingBag, Palette, ArrowUpRight, CheckCircle2 } from 'lucide-react'
+import profilePhoto from '../assets/profile-styled.jpg'
+import useReducedMotionPref from '../hooks/useReducedMotionPref'
+import SplitTextReveal from './SplitTextReveal'
+import MagneticButton from './MagneticButton'
+import { SITE_META } from '../data/portfolioData'
 import './About.css'
 
-import profileStyled from '../assets/profile-styled.png'
-
-const stats = [
-  { num: 3,  suffix: '+', label: 'Years of Experience', icon: Calendar },
-  { num: 25, suffix: '+', label: 'Projects Delivered',   icon: Rocket },
-  { num: 15, suffix: '+', label: 'Happy Clients',        icon: Star },
-  { num: 1.2, suffix: 'k+', label: 'Contributions',     icon: Terminal },
+const profileHighlights = [
+  {
+    icon: GraduationCap,
+    label: 'Education',
+    value: 'BCA Graduate, 2024',
+  },
+  {
+    icon: Code2,
+    label: 'Core Engineering',
+    value: 'Full Stack & Frontend Developer',
+  },
+  {
+    icon: ShoppingBag,
+    label: 'E-Commerce',
+    value: 'Shopify Theme & App Developer',
+  },
+  {
+    icon: Palette,
+    label: 'Creative Craft',
+    value: 'UI/UX & Graphic Design',
+  },
 ]
 
-function useCounter(target, duration = 2000, started) {
-  const [count, setCount] = useState(0)
-  useEffect(() => {
-    if (!started) return
-    let start = null
-    const step = (ts) => {
-      if (!start) start = ts
-      const progress = Math.min((ts - start) / duration, 1)
-      setCount(Math.floor(progress * target))
-      if (progress < 1) requestAnimationFrame(step)
-    }
-    requestAnimationFrame(step)
-  }, [started, target, duration])
-  return count
-}
-
-function StatCard({ stat, started, delay }) {
-  const count = useCounter(stat.num, 1800, started)
-  return (
-    <motion.div 
-      className="about__stat-card glass-card"
-      initial={{ opacity: 0, scale: 0.8 }}
-      whileInView={{ opacity: 1, scale: 1 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.6, delay: delay }}
-    >
-      <div className="about__stat-icon">
-        <stat.icon size={24} strokeWidth={1.5} />
-      </div>
-      <div className="about__stat-number">
-        {count}<span className="about__stat-suffix">{stat.suffix}</span>
-      </div>
-      <div className="about__stat-label">{stat.label}</div>
-    </motion.div>
-  )
-}
+const focusPillars = [
+  'Interactive & motion-driven React & Next.js interfaces',
+  'Scalable Node.js, Express, MongoDB & Prisma backends',
+  'Custom Shopify Theme 2.0 storefronts & embedded Remix apps',
+  'Figma design systems paired with pixel-accurate CSS engineering',
+]
 
 export default function About() {
+  const reduced = useReducedMotionPref()
   const sectionRef = useRef(null)
-  const isInView = useInView(sectionRef, { once: true, margin: "-100px" })
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  })
+
+  const imageY = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [28, -28])
+  const badgeY = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [-18, 18])
+
+  const scrollTo = (selector) => {
+    const el = document.querySelector(selector)
+    if (!el) return
+    if (window.__lenis) {
+      window.__lenis.scrollTo(el, { offset: -20 })
+    } else {
+      el.scrollIntoView({ behavior: 'smooth' })
+    }
+  }
 
   return (
-    <section className="section about-section" id="about" ref={sectionRef}>
-      {/* Background orb */}
-      <div className="about__orb" aria-hidden="true" />
+    <section className="section section-border-top about" id="about" ref={sectionRef}>
+      <div className="container">
+        <div className="eyebrow">
+          <span className="eyebrow__num">01</span>
+          <span className="eyebrow__line" />
+          <span>About Me</span>
+        </div>
 
-      <div className="container about__container">
-        {/* Left — text */}
-        <motion.div 
-          className="about__text"
-          initial={{ opacity: 0, x: -50 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-        >
-          <p className="section-label">About Me</p>
-          <h2 className="section-title">
-            Crafting Digital<br />
-            <span className="gradient-text">Experiences</span>
-          </h2>
+        <div className="about__grid">
+          {/* Editorial Left Column */}
+          <div className="about__content">
+            <SplitTextReveal
+              as="h2"
+              text="Not Just Writing Code. Building Experiences."
+              accentWords={['Building', 'Experiences']}
+              className="display-title about__title"
+            />
 
-          <p className="about__bio">
-            Hi there! I'm <strong>Shivansh Pareek</strong>, a passionate Full Stack Developer
-            based in India. I specialize in building exceptional digital products — from sleek
-            Shopify apps to AI-powered SaaS platforms.
-          </p>
-          <p className="about__bio">
-            With 3+ years of hands-on development experience, I've delivered high-performance
-            web applications, built production Shopify integrations, and created stunning UIs
-            that users love. I obsess over details, animation, and performance.
-          </p>
-
-          <div className="about__highlights">
-            {[
-              'Expert in Shopify App Development (Remix/Node)',
-              'Crafting Ultra-Premium React Interfaces',
-              'Scalable Backend Systems with MongoDB & SQL',
-              'Focused on User Engagement & Performance',
-            ].map((item, i) => (
-              <motion.div 
-                key={i} 
-                className="about__highlight-item"
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: 0.3 + (i * 0.1) }}
-              >
-                <div className="about__highlight-dot">
-                  <Check size={12} strokeWidth={3} />
-                </div>
-                <span>{item}</span>
-              </motion.div>
-            ))}
-          </div>
-
-          <motion.div 
-            className="about__actions"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.8 }}
-          >
-            <a
-              href="/resume.pdf"
-              download
-              className="btn-primary"
-              aria-label="Download Resume"
+            <motion.p
+              className="about__lead"
+              initial={reduced ? false : { opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-40px' }}
+              transition={{ duration: 0.65, delay: 0.1 }}
             >
-              <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
-              </svg>
-              Download Resume
-            </a>
-            <div className="about__availability">
-              <span className="about__avail-dot" />
-              Available for new projects
-            </div>
-          </motion.div>
-        </motion.div>
+              I&apos;m <strong>{SITE_META.owner}</strong> — a BCA Graduate (2024), Full Stack Web
+              Developer, Frontend Engineer, and Shopify Developer with hands-on experience in UI/UX
+              and graphic design.
+            </motion.p>
 
-        {/* Right — stats bento grid */}
-        <motion.div 
-          className="about__stats"
-          initial={{ opacity: 0, x: 50 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-        >
-          <div className="about__stats-grid">
-            {stats.map((stat, i) => (
-              <StatCard
-                key={stat.label}
-                stat={stat}
-                started={isInView}
-                delay={i * 0.12}
-              />
-            ))}
+            <motion.p
+              className="about__body"
+              initial={reduced ? false : { opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-40px' }}
+              transition={{ duration: 0.65, delay: 0.18 }}
+            >
+              I build digital products where visual clarity meets engineering reliability — combining
+              expressive frontend interfaces, scalable full-stack architectures, and conversion-focused
+              Shopify storefronts and embedded apps.
+            </motion.p>
+
+            {/* Verified Profile Cards */}
+            <div className="about__facts">
+              {profileHighlights.map((item, idx) => (
+                <motion.div
+                  key={item.label}
+                  className="about__fact studio-card"
+                  initial={reduced ? false : { opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-30px' }}
+                  transition={{ duration: 0.5, delay: 0.08 * idx }}
+                >
+                  <div className="about__fact-icon">
+                    <item.icon size={18} strokeWidth={1.75} />
+                  </div>
+                  <div>
+                    <p className="about__fact-label">{item.label}</p>
+                    <p className="about__fact-val">{item.value}</p>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* Focus Pillars */}
+            <ul className="about__pillars">
+              {focusPillars.map((pillar, i) => (
+                <motion.li
+                  key={pillar}
+                  className="about__pillar"
+                  initial={reduced ? false : { opacity: 0, x: -16 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, margin: '-20px' }}
+                  transition={{ duration: 0.45, delay: 0.06 * i }}
+                >
+                  <CheckCircle2 size={16} className="about__pillar-icon" aria-hidden="true" />
+                  <span>{pillar}</span>
+                </motion.li>
+              ))}
+            </ul>
+
+            <div className="about__cta-row">
+              <MagneticButton
+                as="button"
+                type="button"
+                className="btn-lime"
+                onClick={() => scrollTo('#contact')}
+              >
+                <span>Start a Conversation</span>
+                <ArrowUpRight size={17} />
+              </MagneticButton>
+              <a
+                href="#experience"
+                className="btn-outline"
+                onClick={(e) => {
+                  e.preventDefault()
+                  scrollTo('#experience')
+                }}
+              >
+                View Timeline
+              </a>
+            </div>
           </div>
 
-          {/* Profile card */}
-          <motion.div 
-            className="about__profile-card glass-card"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, delay: 0.5 }}
-          >
-            <div className="about__profile-avatar">
-              <img src={profileStyled} alt="Shivansh Pareek" className="about__profile-img" />
-              <div className="about__profile-avatar-ring" />
-            </div>
-            <div className="about__profile-info">
-              <h3>Shivansh Pareek</h3>
-              <p>Full Stack Engineer</p>
-              <div className="about__profile-tags">
-                <span className="badge">MERN Stack</span>
-                <span className="badge">Shopify Expert</span>
-                <span className="badge">SaaS Dev</span>
+          {/* Right Editorial Portrait Column */}
+          <div className="about__visual-col">
+            <motion.div className="about__portrait-frame" style={{ y: imageY }}>
+              <div className="about__corner about__corner--tl" aria-hidden="true" />
+              <div className="about__corner about__corner--br" aria-hidden="true" />
+
+              <img
+                src={profilePhoto}
+                alt="Shivansh Pareek — Full Stack & Shopify Developer"
+                className="about__portrait-img"
+                loading="lazy"
+                decoding="async"
+              />
+
+              <div className="about__portrait-overlay" aria-hidden="true" />
+
+              <div className="about__portrait-caption">
+                <span className="about__portrait-name">SHIVANSH PAREEK</span>
+                <span className="about__portrait-role">Founder · Shivansh Web Studios</span>
               </div>
-            </div>
-          </motion.div>
-        </motion.div>
+            </motion.div>
+
+            {/* Floating Discipline Tag Card */}
+            <motion.div className="about__float-card" style={{ y: badgeY }}>
+              <span className="about__float-eyebrow">FOCUS AREAS</span>
+              <div className="about__float-tags">
+                <span>Interactive UI</span>
+                <span>Full Stack Apps</span>
+                <span>Shopify 2.0</span>
+                <span>UI/UX Systems</span>
+              </div>
+            </motion.div>
+          </div>
+        </div>
       </div>
     </section>
   )

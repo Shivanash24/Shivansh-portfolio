@@ -1,103 +1,134 @@
-import { ShoppingBag, Atom, Palette, Cpu, Rocket, TrendingUp, Share2 } from 'lucide-react'
+import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
+import {
+  ArrowRight,
+  Blocks,
+  Code2,
+  Gauge,
+  Globe,
+  Layout,
+  Layers,
+  PenTool,
+  ShoppingBag,
+  Store,
+} from 'lucide-react'
+import { SERVICES_LIST } from '../data/portfolioData'
+import useReducedMotionPref from '../hooks/useReducedMotionPref'
+import SplitTextReveal from './SplitTextReveal'
 import './Services.css'
 
-const services = [
-  {
-    icon: ShoppingBag,
-    title: 'Shopify App Development',
-    desc: 'Specializing in building robust, high-performance Shopify apps using the latest Remix and Node.js frameworks. I handle everything from backend logic and database management to seamless storefront injection and subscription billing.',
-    features: ['Custom Admin Apps', 'Theme Extensions', 'Billing API Integration', 'GDPR Compliance'],
-    accent: '#00ff88',
-    delay: '0s',
-  },
-  {
-    icon: Atom,
-    title: 'Custom Web Solutions',
-    desc: 'Building scalable, performance-optimized web applications with React, Next.js, and modern state management. I focus on creating liquid-smooth user interfaces that provide an exceptional experience across all devices.',
-    features: ['React / Next.js', 'Redux / Context API', 'Advanced Animations', 'PWA Development'],
-    accent: '#61dafb',
-    delay: '0.1s',
-  },
-  {
-    icon: Palette,
-    title: 'UI/UX Design Systems',
-    desc: 'Designing and implementing comprehensive design systems and high-fidelity user interfaces. I bridge the gap between creative vision and technical implementation using Figma and pixel-perfect CSS.',
-    features: ['Figma to React', 'Design Systems', 'Micro-interactions', 'Responsive Layouts'],
-    accent: '#ff006e',
-    delay: '0.2s',
-  },
-  {
-    icon: Cpu,
-    title: 'Full Stack Engineering',
-    desc: 'Developing end-to-end applications with secure Node.js backends and flexible MongoDB or SQL databases. I ensure your data is safe, your APIs are fast, and your architecture is built to scale.',
-    features: ['Node.js & Express', 'MongoDB / PostgreSQL', 'Secure Auth (JWT)', 'API Documentation'],
-    accent: '#8b5cf6',
-    delay: '0.3s',
-  },
-  {
-    icon: Rocket,
-    title: 'SaaS Architecture',
-    desc: 'Helping startups and businesses launch their SaaS products with a solid foundation. From multi-tenancy architecture to payment gateway integration (Stripe/PayPal), I build products that are ready for growth.',
-    features: ['Multi-tenancy', 'Stripe Integration', 'Cloud Hosting', 'Analytics Setup'],
-    accent: '#00d4ff',
-    delay: '0.4s',
-  },
-  {
-    icon: TrendingUp,
-    title: 'Digital Marketing',
-    desc: 'Driving brand awareness and revenue growth through data-driven digital marketing strategies. I help businesses optimize their online presence and reach their target audience effectively.',
-    features: ['SEO Optimization', 'Email Marketing', 'Google Ads', 'Content Strategy'],
-    accent: '#fbbf24',
-    delay: '0.5s',
-  },
-  {
-    icon: Share2,
-    title: 'Social Media Marketing',
-    desc: 'Building strong communities and engaging audiences across major social platforms. From content creation to targeted ad campaigns, I help elevate your brand voice.',
-    features: ['Campaign Management', 'Content Creation', 'Audience Growth', 'Social Analytics'],
-    accent: '#f43f5e',
-    delay: '0.6s',
-  },
-]
+const SERVICE_ICONS = {
+  'website-development': Globe,
+  'full-stack-development': Code2,
+  'shopify-store-development': Store,
+  'shopify-custom-theme': Layers,
+  'shopify-app-development': Blocks,
+  'ui-ux-design': PenTool,
+  'ecommerce-development': ShoppingBag,
+  'landing-page-development': Layout,
+  'website-redesign-optimization': Gauge,
+}
 
-export default function Services() {
+function ServiceCard({ service, index, reduced, onSelectService }) {
+  const Icon = SERVICE_ICONS[service.id] || Globe
+  const mouseX = useMotionValue(0.5)
+  const mouseY = useMotionValue(0.5)
+
+  const smoothX = useSpring(mouseX, { stiffness: 220, damping: 24 })
+  const smoothY = useSpring(mouseY, { stiffness: 220, damping: 24 })
+
+  const rotateX = useTransform(smoothY, [0, 1], reduced ? [0, 0] : [6, -6])
+  const rotateY = useTransform(smoothX, [0, 1], reduced ? [0, 0] : [-6, 6])
+
+  const handleMove = (e) => {
+    if (reduced || window.matchMedia('(pointer: coarse)').matches) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    mouseX.set((e.clientX - rect.left) / rect.width)
+    mouseY.set((e.clientY - rect.top) / rect.height)
+  }
+
+  const handleLeave = () => {
+    mouseX.set(0.5)
+    mouseY.set(0.5)
+  }
+
   return (
-    <section className="section services-section" id="services">
-      <div className="services__orb" aria-hidden="true" />
+    <motion.article
+      className="service-tile studio-card"
+      style={{
+        rotateX,
+        rotateY,
+        transformPerspective: 900,
+      }}
+      onMouseMove={handleMove}
+      onMouseLeave={handleLeave}
+      initial={reduced ? false : { opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-30px' }}
+      transition={{ duration: 0.5, delay: (index % 3) * 0.08 }}
+    >
+      <div className="service-tile__head">
+        <span className="service-tile__icon" aria-hidden="true">
+          <Icon size={20} strokeWidth={1.75} />
+        </span>
+        <span className="service-tile__num">{service.num}</span>
+      </div>
+
+      <h3 className="service-tile__title">{service.title}</h3>
+      <p className="service-tile__desc">{service.desc}</p>
+
+      <ul className="service-tile__tags">
+        {service.highlights.map((h) => (
+          <li key={h}>{h}</li>
+        ))}
+      </ul>
+
+      <button
+        type="button"
+        className="service-tile__cta"
+        onClick={() => onSelectService?.(service.title)}
+      >
+        <span>Start this project</span>
+        <ArrowRight size={15} />
+      </button>
+    </motion.article>
+  )
+}
+
+export default function Services({ onSelectService }) {
+  const reduced = useReducedMotionPref()
+
+  return (
+    <section className="section section-border-top services" id="services">
       <div className="container">
-        <div className="services__header fade-in">
-          <p className="section-label">What I Do</p>
-          <h2 className="section-title">
-            Services I <span className="gradient-text-pink">Offer</span>
-          </h2>
-          <p className="section-subtitle">
-            From concept to deployment — I deliver premium digital solutions that drive real results.
+        <div className="services__header">
+          <div>
+            <div className="eyebrow">
+              <span className="eyebrow__num">03</span>
+              <span className="eyebrow__line" />
+              <span>Services</span>
+            </div>
+            <SplitTextReveal
+              as="h2"
+              text="Capabilities Tailored For Modern Brands."
+              accentWords={['Modern', 'Brands']}
+              className="display-title"
+            />
+          </div>
+          <p className="section-lead">
+            From high-converting Shopify builds and custom apps to full-stack web platforms and
+            product interfaces — crafted end to end.
           </p>
         </div>
 
         <div className="services__grid">
-          {services.map((s) => (
-            <div
-              key={s.title}
-              className="service-card glass-card fade-in"
-              style={{ '--svc-accent': s.accent, transitionDelay: s.delay }}
-            >
-              <div className="service-card__icon-wrap">
-                <s.icon className="service-card__icon" size={32} strokeWidth={1.5} />
-                <div className="service-card__icon-glow" />
-              </div>
-              <h3 className="service-card__title">{s.title}</h3>
-              <p className="service-card__desc">{s.desc}</p>
-              <ul className="service-card__features">
-                {s.features.map(f => (
-                  <li key={f} className="service-card__feature">
-                    <span className="service-card__feature-dot" />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <div className="service-card__border-anim" />
-            </div>
+          {SERVICES_LIST.map((service, index) => (
+            <ServiceCard
+              key={service.id}
+              service={service}
+              index={index}
+              reduced={reduced}
+              onSelectService={onSelectService}
+            />
           ))}
         </div>
       </div>

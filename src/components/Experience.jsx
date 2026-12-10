@@ -1,134 +1,102 @@
-import { motion } from 'framer-motion'
-import { Briefcase, ShoppingBag, Sparkles, Check } from 'lucide-react'
+import { useRef } from 'react'
+import { motion, useScroll, useTransform } from 'framer-motion'
+import { Briefcase, Check, GraduationCap, ShoppingBag, Sparkles } from 'lucide-react'
+import { EXPERIENCE_TIMELINE } from '../data/portfolioData'
+import useReducedMotionPref from '../hooks/useReducedMotionPref'
+import SplitTextReveal from './SplitTextReveal'
 import './Experience.css'
 
-const experiences = [
-  {
-    id: 1,
-    role: 'Full Stack Developer',
-    company: 'Freelance / Self-Employed',
-    period: '2023 – Present',
-    type: 'Full-time',
-    description: 'Building premium web applications, SaaS products, and custom digital solutions for clients worldwide. Specializing in React, Node.js, and MongoDB-backed full-stack systems.',
-    highlights: [
-      'Delivered 15+ production web applications',
-      'Built custom REST APIs and backend services',
-      'Optimized frontend performance to 95+ Lighthouse scores',
-    ],
-    icon: Briefcase, accent: '#8b5cf6',
-  },
-  {
-    id: 2,
-    role: 'Shopify App Developer',
-    company: 'Shopify Partner',
-    period: '2022 – Present',
-    type: 'Partner',
-    description: 'Developing and publishing Shopify apps using Remix, Polaris, and the Shopify Admin API. Created billing-integrated SaaS apps that help merchants customize and grow their stores.',
-    highlights: [
-      'Published Navbar Builder Pro on Shopify App Store',
-      'Implemented subscription billing with Shopify Billing API',
-      'Built Theme App Extensions for storefront injection',
-    ],
-    icon: ShoppingBag, accent: '#00ff88',
-  },
-  {
-    id: 3,
-    role: 'Frontend Developer',
-    company: 'Studio Himmat',
-    period: '2022 – 2023',
-    type: 'Contract',
-    description: 'Designed and developed the official website for Studio Himmat, a luxury fashion brand. Created an immersive visual experience with premium animations and brand-aligned aesthetics.',
-    highlights: [
-      'Crafted luxury UI with custom animations',
-      'Integrated e-commerce functionality',
-      'Achieved 40% improvement in page load speed',
-    ],
-    icon: Sparkles, accent: '#ff006e',
-  },
-]
+const EXP_ICONS = {
+  'exp-fullstack': Briefcase,
+  'exp-shopify': ShoppingBag,
+  'exp-himmat': Sparkles,
+  'exp-foundation': GraduationCap,
+}
 
 export default function Experience() {
+  const reduced = useReducedMotionPref()
+  const timelineRef = useRef(null)
+
+  const { scrollYProgress } = useScroll({
+    target: timelineRef,
+    offset: ['start 75%', 'end 65%'],
+  })
+
+  const spineScale = useTransform(scrollYProgress, [0, 1], reduced ? [1, 1] : [0, 1])
+
   return (
-    <section className="section experience-section" id="experience">
-      <div className="exp__orb" aria-hidden="true" />
+    <section className="section section-border-top experience" id="experience">
       <div className="container">
-        <motion.div 
-          className="experience__header"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-        >
-          <p className="section-label">Career</p>
-          <h2 className="section-title">
-            Professional <span className="gradient-text">Journey</span>
-          </h2>
-          <p className="section-subtitle">
-            A track record of building impactful products and growing as a developer.
+        <div className="experience__header">
+          <div>
+            <div className="eyebrow">
+              <span className="eyebrow__num">05</span>
+              <span className="eyebrow__line" />
+              <span>Experience &amp; Background</span>
+            </div>
+            <SplitTextReveal
+              as="h2"
+              text="Professional Journey & Craft."
+              accentWords={['Journey', 'Craft']}
+              className="display-title"
+            />
+          </div>
+          <p className="section-lead">
+            A grounded track record across full-stack engineering, Shopify apps &amp; storefronts,
+            UI/UX design, graphic design, and software foundations.
           </p>
-        </motion.div>
+        </div>
 
-        <div className="experience__timeline">
-          {experiences.map((exp, i) => (
-            <motion.div 
-              key={exp.id} 
-              className="experience__item" 
-              style={{ '--exp-accent': exp.accent }}
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.6, delay: i * 0.2 }}
-            >
-              {/* Timeline spine */}
-              <div className="experience__spine">
-                <motion.div 
-                  className="experience__dot"
-                  initial={{ scale: 0 }}
-                  whileInView={{ scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ type: 'spring', bounce: 0.5, delay: (i * 0.2) + 0.3 }}
+        <div className="experience__timeline" ref={timelineRef}>
+          {/* Animated Scroll-Linked Spine */}
+          <div className="experience__spine-track" aria-hidden="true">
+            <motion.div
+              className="experience__spine-fill"
+              style={{ scaleY: spineScale }}
+            />
+          </div>
+
+          <div className="experience__items">
+            {EXPERIENCE_TIMELINE.map((exp, idx) => {
+              const Icon = EXP_ICONS[exp.id] || Briefcase
+              return (
+                <motion.article
+                  key={exp.id}
+                  className="experience__item"
+                  initial={reduced ? false : { opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-40px' }}
+                  transition={{ duration: 0.55, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
                 >
-                  <div className="experience__dot-ring" />
-                  <span className="experience__dot-icon">
-                    <exp.icon size={16} strokeWidth={2.5} />
-                  </span>
-                </motion.div>
-                {i < experiences.length - 1 && <div className="experience__line" />}
-              </div>
-
-              {/* Card */}
-              <motion.div 
-                className="glass-card experience__card"
-                whileHover={{ y: -5, boxShadow: `0 10px 30px -10px ${exp.accent}40` }}
-                transition={{ duration: 0.2 }}
-              >
-                <div className="experience__card-accent" />
-                <div className="experience__card-top">
-                  <div className="experience__meta">
-                    <h3 className="experience__role">{exp.role}</h3>
-                    <p className="experience__company">{exp.company}</p>
+                  <div className="experience__node" aria-hidden="true">
+                    <Icon size={16} strokeWidth={2} />
                   </div>
-                  <div className="experience__period-wrap">
-                    <span className="experience__period">{exp.period}</span>
-                    <span className="badge experience__type">{exp.type}</span>
+
+                  <div className="experience__card studio-card">
+                    <div className="experience__card-top">
+                      <div>
+                        <span className="experience__type">{exp.type}</span>
+                        <h3 className="experience__role">{exp.role}</h3>
+                        <p className="experience__company">{exp.company}</p>
+                      </div>
+                      <span className="experience__period">{exp.period}</span>
+                    </div>
+
+                    <p className="experience__desc">{exp.description}</p>
+
+                    <ul className="experience__highlights">
+                      {exp.highlights.map((item) => (
+                        <li key={item}>
+                          <Check size={14} className="experience__check" aria-hidden="true" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                </div>
-
-                <p className="experience__desc">{exp.description}</p>
-
-                <ul className="experience__highlights">
-                  {exp.highlights.map((h, idx) => (
-                    <li key={idx} className="experience__highlight">
-                      <span className="experience__check" aria-hidden="true">
-                        <Check size={12} strokeWidth={3} />
-                      </span>
-                      {h}
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
-            </motion.div>
-          ))}
+                </motion.article>
+              )
+            })}
+          </div>
         </div>
       </div>
     </section>

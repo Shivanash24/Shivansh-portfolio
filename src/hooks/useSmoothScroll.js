@@ -1,48 +1,54 @@
 import { useEffect } from 'react'
 import Lenis from '@studio-freight/lenis'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
-export default function useSmoothScroll() {
+gsap.registerPlugin(ScrollTrigger)
+
+export default function useSmoothScroll(disabled = false) {
   useEffect(() => {
-    // Initialize Lenis
+    if (disabled) return undefined
+
     const lenis = new Lenis({
-      duration: 1.2,
+      duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       direction: 'vertical',
       gestureDirection: 'vertical',
       smooth: true,
       mouseMultiplier: 1,
       smoothTouch: false,
-      touchMultiplier: 2,
-      infinite: false,
+      touchMultiplier: 1.8,
     })
 
-    function raf(time) {
-      lenis.raf(time)
-      requestAnimationFrame(raf)
+    window.__lenis = lenis
+    lenis.on('scroll', ScrollTrigger.update)
+
+    const updateLenis = (time) => {
+      lenis.raf(time * 1000)
     }
 
-    requestAnimationFrame(raf)
+    gsap.ticker.add(updateLenis)
+    gsap.ticker.lagSmoothing(0)
 
-    // Sync with anchor clicks
     const handleAnchorClick = (e) => {
-      const target = e.target.closest('a')
+      const target = e.target.closest('a[href^="#"]')
       if (!target) return
-      
       const href = target.getAttribute('href')
-      if (href && href.startsWith('#')) {
-        const el = document.querySelector(href)
-        if (el) {
-          e.preventDefault()
-          lenis.scrollTo(el)
-        }
+      if (!href || href === '#') return
+      const el = document.querySelector(href)
+      if (el) {
+        e.preventDefault()
+        lenis.scrollTo(el, { offset: -20 })
       }
     }
 
     document.addEventListener('click', handleAnchorClick)
 
     return () => {
-      lenis.destroy()
       document.removeEventListener('click', handleAnchorClick)
+      gsap.ticker.remove(updateLenis)
+      lenis.destroy()
+      delete window.__lenis
     }
-  }, [])
+  }, [disabled])
 }

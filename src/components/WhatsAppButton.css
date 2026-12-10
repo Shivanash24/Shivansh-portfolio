@@ -1,71 +1,35 @@
-.whatsapp-btn {
+.studio-whatsapp-btn {
   position: fixed;
-  bottom: 32px;
-  right: 32px;
-  z-index: 500;
-  width: 58px; height: 58px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #25d366, #128c7e);
-  color: #fff;
-  border: none;
-  cursor: pointer;
-  display: flex;
+  right: 22px;
+  bottom: 22px;
+  z-index: 80;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: var(--bg-primary);
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  box-shadow: 0 8px 32px rgba(37,211,102,0.4), 0 0 0 0 rgba(37,211,102,0.4);
-  transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.25s;
-  position: fixed;
-}
-.whatsapp-btn:hover {
-  transform: scale(1.12) translateY(-3px);
-  box-shadow: 0 12px 40px rgba(37,211,102,0.55);
-}
-.whatsapp-btn:active { transform: scale(0.95); }
-
-/* Radar rings */
-.whatsapp-btn__rings {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  pointer-events: none;
-}
-.whatsapp-btn__ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 2px solid rgba(37,211,102,0.5);
-  animation: waRing 2.5s ease-out infinite;
-}
-.whatsapp-btn__ring--1 { animation-delay: 0s; }
-.whatsapp-btn__ring--2 { animation-delay: 1s; }
-@keyframes waRing {
-  0%   { transform: scale(1); opacity: 0.7; }
-  100% { transform: scale(2.2); opacity: 0; }
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 14px 34px -10px rgba(198, 255, 77, 0.45);
+  transition: transform 0.35s var(--ease-expo), background-color 0.2s ease;
 }
 
-.whatsapp-btn__icon { position: relative; z-index: 1; }
-
-/* Tooltip */
-.whatsapp-btn__tooltip {
-  position: absolute;
-  right: calc(100% + 12px);
-  top: 50%;
-  transform: translateY(-50%);
-  background: rgba(5,5,20,0.92);
-  border: 1px solid var(--border);
-  color: var(--text-primary);
-  font-size: 12px;
-  font-weight: 600;
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s;
-  font-family: var(--font-mono);
+.studio-whatsapp-btn:hover {
+  background: var(--accent-hover);
+  transform: translateY(-3px) scale(1.03);
 }
-.whatsapp-btn:hover .whatsapp-btn__tooltip { opacity: 1; }
 
-@media (max-width: 480px) {
-  .whatsapp-btn { bottom: 20px; right: 20px; width: 52px; height: 52px; }
+@media (max-width: 520px) {
+  .studio-whatsapp-btn {
+    width: 48px;
+    padding: 0;
+    justify-content: center;
+  }
+  .studio-whatsapp-btn__label {
+    display: none;
+  }
 }

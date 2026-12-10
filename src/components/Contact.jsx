@@ -1,269 +1,420 @@
-import { useState, useRef } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import emailjs from '@emailjs/browser'
 import { motion } from 'framer-motion'
-import { Rocket, AlertTriangle, Check, Mail, MessageSquare, Clock, Send } from 'lucide-react'
+import {
+  AlertTriangle,
+  ArrowUpRight,
+  Check,
+  Copy,
+  Mail,
+  MessageCircle,
+  Send,
+  Sparkles,
+} from 'lucide-react'
+import { SERVICES_LIST, SITE_META } from '../data/portfolioData'
+import useReducedMotionPref from '../hooks/useReducedMotionPref'
+import SplitTextReveal from './SplitTextReveal'
+import MagneticButton from './MagneticButton'
 import './Contact.css'
 
-// Replace these with your actual EmailJS credentials
-const EMAILJS_SERVICE_ID  = 'YOUR_SERVICE_ID'
-const EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID'
-const EMAILJS_PUBLIC_KEY  = 'YOUR_PUBLIC_KEY'
-const WHATSAPP_NUMBER = '918619286709'
+const Contact3DCanvas = lazy(() => import('./Contact3DCanvas'))
 
-export default function Contact() {
+// Replace these with your active EmailJS credentials when deploying
+const EMAILJS_SERVICE_ID = 'YOUR_SERVICE_ID'
+const EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID'
+const EMAILJS_PUBLIC_KEY = 'YOUR_PUBLIC_KEY'
+
+const BUDGET_OPTIONS = [
+  'Prefer not to specify',
+  'Under $500 / ₹40k',
+  '$500 – $1,500',
+  '$1,500 – $3,500',
+  '$3,500+',
+]
+
+export default function Contact({ preselectedService = '', onServiceChange }) {
+  const reduced = useReducedMotionPref()
   const formRef = useRef(null)
-  const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' })
-  const [errors,   setErrors]   = useState({})
-  const [status,   setStatus]   = useState('idle')
-  const [copied,   setCopied]   = useState(false)
+
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    budget: 'Prefer not to specify',
+    message: '',
+  })
+  const projectType = preselectedService || 'Website Development'
+  const [errors, setErrors] = useState({})
+  const [status, setStatus] = useState('idle') // idle | loading | success | fallback
+  const [copied, setCopied] = useState(false)
 
   const validate = () => {
     const errs = {}
-    if (!formData.name.trim())    errs.name = 'Name is required.'
-    if (!formData.email.trim())   errs.email = 'Email is required.'
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) errs.email = 'Enter a valid email.'
-    if (!formData.message.trim() || formData.message.trim().length < 10)
-      errs.message = 'Message must be at least 10 characters.'
+    if (!formData.name.trim()) errs.name = 'Please enter your name.'
+    if (!formData.email.trim()) errs.email = 'Please enter your email address.'
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      errs.email = 'Please enter a valid email address.'
+    }
+    if (!formData.message.trim() || formData.message.trim().length < 10) {
+      errs.message = 'Please share at least 10 characters about your project.'
+    }
     return errs
   }
 
-  const handleChange = (e) => {
-    const { name, value } = e.target
-    setFormData(prev => ({ ...prev, [name]: value }))
-    if (errors[name]) setErrors(prev => ({ ...prev, [name]: '' }))
+  const handleField = (field, value) => {
+    setFormData((prev) => ({ ...prev, [field]: value }))
+    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: '' }))
+    if (status === 'fallback') setStatus('idle')
+  }
+
+  const buildSummaryText = () => {
+    return `Hi Shivansh! I'm ${formData.name || 'interested in working together'}.\n\nProject Type: ${projectType}\nBudget: ${formData.budget}\nEmail: ${formData.email}\n\nDetails:\n${formData.message}`
+  }
+
+  const openWhatsApp = (withFormDetails = false) => {
+    const text = withFormDetails
+      ? buildSummaryText()
+      : `Hi Shivansh! I visited Shivansh Web Studios and would love to discuss a ${projectType} project.`
+    window.open(
+      `https://wa.me/${SITE_META.whatsappNumber}?text=${encodeURIComponent(text)}`,
+      '_blank',
+      'noopener,noreferrer'
+    )
+  }
+
+  const openMailClient = () => {
+    const subject = encodeURIComponent(`[Portfolio Inquiry] ${projectType} — ${formData.name}`)
+    const body = encodeURIComponent(buildSummaryText())
+    window.location.href = `mailto:${SITE_META.email}?subject=${subject}&body=${body}`
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     const errs = validate()
-    if (Object.keys(errs).length > 0) { setErrors(errs); return }
-    setStatus('loading')
-    try {
-      await emailjs.sendForm(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, formRef.current, EMAILJS_PUBLIC_KEY)
-      setStatus('success')
-      setFormData({ name: '', email: '', subject: '', message: '' })
-    } catch (err) {
-      console.error(err)
-      setStatus('error')
+    if (Object.keys(errs).length > 0) {
+      setErrors(errs)
+      return
     }
-  }
 
-  const handleWhatsApp = () => {
-    const text = encodeURIComponent(`Hi Shivansh! I saw your portfolio and would love to connect. ${formData.name ? 'I\'m ' + formData.name + ' and I\'m' : 'I\'m'} interested in discussing a project.`)
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, '_blank', 'noopener,noreferrer')
+    const isPlaceholderConfig =
+      EMAILJS_SERVICE_ID === 'YOUR_SERVICE_ID' ||
+      EMAILJS_TEMPLATE_ID === 'YOUR_TEMPLATE_ID' ||
+      EMAILJS_PUBLIC_KEY === 'YOUR_PUBLIC_KEY'
+
+    setStatus('loading')
+
+    if (isPlaceholderConfig) {
+      // Preserve EmailJS flow when configured, and gracefully offer instant WhatsApp/Email handoff when unconfigured
+      setTimeout(() => {
+        setStatus('fallback')
+      }, 350)
+      return
+    }
+
+    try {
+      await emailjs.sendForm(
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_ID,
+        formRef.current,
+        EMAILJS_PUBLIC_KEY
+      )
+      setStatus('success')
+      setFormData({
+        name: '',
+        email: '',
+        budget: 'Prefer not to specify',
+        message: '',
+      })
+      onServiceChange?.('Website Development')
+    } catch {
+      setStatus('fallback')
+    }
   }
 
   const copyEmail = async () => {
     try {
-      await navigator.clipboard.writeText('shivanshpareek3@gmail.com')
+      await navigator.clipboard.writeText(SITE_META.email)
       setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {}
+      setTimeout(() => setCopied(false), 2200)
+    } catch {
+      openMailClient()
+    }
   }
 
   return (
-    <section className="section contact-section" id="contact">
-      <div className="contact__orb contact__orb--1" aria-hidden="true" />
-      <div className="contact__orb contact__orb--2" aria-hidden="true" />
+    <section className="section section-border-top contact" id="contact">
+      <Suspense fallback={null}>
+        <Contact3DCanvas reduced={reduced} />
+      </Suspense>
 
-      <div className="container">
-        <motion.div 
-          className="contact__header"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-        >
-          <p className="section-label">Get In Touch</p>
-          <h2 className="section-title">
-            Let's Build Something <span className="gradient-text">Amazing</span>
-          </h2>
-          <p className="section-subtitle">
-            Have a project in mind? I'm available for freelance work, Shopify development, and full-stack projects.
+      <div className="container contact__container">
+        <div className="contact__header">
+          <div className="eyebrow">
+            <span className="eyebrow__num">07</span>
+            <span className="eyebrow__line" />
+            <span>Start a Project</span>
+          </div>
+
+          <SplitTextReveal
+            as="h2"
+            text="Have an Idea? Let's Build Something Extraordinary."
+            accentWords={['Something', 'Extraordinary']}
+            className="display-title contact__title"
+          />
+
+          <p className="section-lead">
+            Available for freelance collaborations, custom Shopify builds, and full-stack web
+            engineering. Expect a thoughtful response within 24 hours.
           </p>
-        </motion.div>
+        </div>
 
         <div className="contact__grid">
-          {/* Info panel */}
-          <motion.div 
+          {/* Direct Channels Column */}
+          <motion.div
             className="contact__info"
-            initial={{ opacity: 0, x: -50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
+            initial={reduced ? false : { opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-30px' }}
+            transition={{ duration: 0.6 }}
           >
-            <div className="glass-card contact__info-card">
-              <h3 className="contact__info-title">Contact Info</h3>
+            <div className="contact__panel studio-card">
+              <div className="contact__avail">
+                <span className="contact__avail-dot" />
+                <span>{SITE_META.availability} · {SITE_META.location}</span>
+              </div>
 
-              <div className="contact__info-items">
-                {/* Email */}
-                <button className="contact__info-item" onClick={copyEmail} title="Click to copy">
-                  <div className="contact__info-icon">
-                    <Mail size={18} strokeWidth={2} />
+              <h3 className="contact__panel-title">Direct Channels</h3>
+              <p className="contact__panel-desc">
+                Prefer a quick chat or direct email? Reach out directly via email or WhatsApp.
+              </p>
+
+              <div className="contact__channels">
+                <button
+                  type="button"
+                  className="contact__channel"
+                  onClick={copyEmail}
+                  aria-label="Copy email address"
+                >
+                  <span className="contact__channel-icon">
+                    <Mail size={18} />
+                  </span>
+                  <div className="contact__channel-meta">
+                    <span>Email Address</span>
+                    <strong>{SITE_META.email}</strong>
                   </div>
-                  <div>
-                    <p className="contact__info-label">Email</p>
-                    <p className="contact__info-value">shivanshpareek3@gmail.com</p>
-                  </div>
-                  <span className="contact__copy-indicator">{copied ? <><Check size={12} /> Copied!</> : 'Copy'}</span>
+                  <span className="contact__channel-action">
+                    {copied ? <><Check size={13} /> Copied</> : <><Copy size={13} /> Copy</>}
+                  </span>
                 </button>
 
-                {/* WhatsApp */}
-                <button className="contact__info-item" onClick={handleWhatsApp}>
-                  <div className="contact__info-icon contact__info-icon--green">
-                    <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
-                      <path d="M12.004 2C6.478 2 2 6.478 2 12.004c0 1.792.474 3.555 1.372 5.1L2 22l4.938-1.355A10.005 10.005 0 0 0 12.004 22C17.53 22 22 17.528 22 12.004S17.53 2 12.004 2zm0 18.191a8.18 8.18 0 0 1-4.16-1.132l-.299-.178-3.089.849.841-3.062-.194-.311A8.19 8.19 0 0 1 3.813 12.004c0-4.52 3.675-8.194 8.191-8.194 4.517 0 8.191 3.674 8.191 8.194 0 4.517-3.674 8.191-8.191 8.191z"/>
-                    </svg>
+                <button
+                  type="button"
+                  className="contact__channel"
+                  onClick={() => openWhatsApp(false)}
+                >
+                  <span className="contact__channel-icon contact__channel-icon--lime">
+                    <MessageCircle size={18} />
+                  </span>
+                  <div className="contact__channel-meta">
+                    <span>WhatsApp Direct</span>
+                    <strong>{SITE_META.whatsappDisplay}</strong>
                   </div>
-                  <div>
-                    <p className="contact__info-label">WhatsApp</p>
-                    <p className="contact__info-value">+91 86192 86709</p>
-                  </div>
+                  <span className="contact__channel-action">
+                    Chat <ArrowUpRight size={13} />
+                  </span>
                 </button>
+              </div>
 
-                {/* Response time */}
-                <div className="contact__info-item contact__info-item--static">
-                  <div className="contact__info-icon">
-                    <Clock size={18} strokeWidth={2} />
-                  </div>
-                  <div>
-                    <p className="contact__info-label">Response Time</p>
-                    <p className="contact__info-value">Within 24 hours</p>
-                  </div>
+              <div className="contact__socials">
+                <span className="contact__socials-label">Connect Elsewhere</span>
+                <div className="contact__social-links">
+                  <a
+                    href={SITE_META.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="contact__social-pill"
+                  >
+                    <span>GitHub</span>
+                    <ArrowUpRight size={14} />
+                  </a>
+                  <a
+                    href={SITE_META.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="contact__social-pill"
+                  >
+                    <span>LinkedIn</span>
+                    <ArrowUpRight size={14} />
+                  </a>
+                  <a
+                    href={`mailto:${SITE_META.email}`}
+                    className="contact__social-pill"
+                  >
+                    <span>Mailto</span>
+                    <ArrowUpRight size={14} />
+                  </a>
                 </div>
               </div>
-
-              <div className="contact__availability">
-                <div className="contact__avail-dot" />
-                <span>Currently available for new projects</span>
-              </div>
-            </div>
-
-            {/* Quick connect terminal */}
-            <div className="terminal contact__terminal">
-              <div className="terminal__bar">
-                <div className="terminal__dot terminal__dot--red" />
-                <div className="terminal__dot terminal__dot--yellow" />
-                <div className="terminal__dot terminal__dot--green" />
-                <span className="terminal__title">quick-connect.sh</span>
-              </div>
-              <div className="terminal__line"><span className="terminal__prompt">❯ </span><span className="terminal__cmd">ping shivansh</span></div>
-              <div className="terminal__line"><span className="terminal__success"><Check size={14} /> Developer is online and available</span></div>
-              <div className="terminal__line"><span className="terminal__prompt">❯ </span><span className="terminal__cmd">status --work</span></div>
-              <div className="terminal__line" style={{ color: 'var(--accent-green)' }}>Open to: Freelance / Contract / Full-time</div>
-              <div className="terminal__line"><span className="terminal__prompt">❯ </span><span className="terminal__cursor" /></div>
             </div>
           </motion.div>
 
-          {/* Form */}
-          <motion.div 
+          {/* Interactive Inquiry Form */}
+          <motion.div
             className="contact__form-wrap"
-            initial={{ opacity: 0, x: 50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
+            initial={reduced ? false : { opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-30px' }}
+            transition={{ duration: 0.6, delay: 0.1 }}
           >
             {status === 'success' ? (
-              <div className="glass-card contact__success">
+              <div className="contact__success studio-card">
                 <div className="contact__success-icon">
-                  <Rocket size={48} strokeWidth={1.5} />
+                  <Sparkles size={26} />
                 </div>
-                <h3>Message Sent!</h3>
-                <p>Thanks for reaching out, {formData.name || 'friend'}! I'll get back to you within 24 hours.</p>
-                <button className="btn-primary" onClick={() => setStatus('idle')}>Send Another</button>
+                <h3>Inquiry Received</h3>
+                <p>
+                  Thank you for reaching out. Your project brief has been sent — I&apos;ll reply
+                  within 24 hours.
+                </p>
+                <button type="button" className="btn-lime" onClick={() => setStatus('idle')}>
+                  Send Another Message
+                </button>
               </div>
             ) : (
-              <form ref={formRef} className="glass-card contact__form" onSubmit={handleSubmit} noValidate>
-                <h3 className="contact__form-title">Send a Message</h3>
-
-                <div className="contact__form-row">
-                  {/* Name */}
-                  <div className={`contact__field${errors.name ? ' contact__field--error' : ''}`}>
-                    <label htmlFor="contact-name" className="contact__label">Full Name *</label>
+              <form
+                ref={formRef}
+                className="contact__form studio-card"
+                onSubmit={handleSubmit}
+                noValidate
+              >
+                <div className="contact__row">
+                  <div className={`contact__field${errors.name ? ' has-error' : ''}`}>
+                    <label htmlFor="contact-name">Your Name *</label>
                     <input
                       id="contact-name"
                       type="text"
                       name="from_name"
-                      placeholder="John Doe"
+                      placeholder="Alex Morgan"
                       value={formData.name}
-                      onChange={e => handleChange({ target: { name: 'name', value: e.target.value } })}
-                      className="contact__input"
+                      onChange={(e) => handleField('name', e.target.value)}
                       autoComplete="name"
                       required
                     />
-                    {errors.name && <p className="contact__error" role="alert">{errors.name}</p>}
+                    {errors.name && <span className="contact__error" role="alert">{errors.name}</span>}
                   </div>
 
-                  {/* Email */}
-                  <div className={`contact__field${errors.email ? ' contact__field--error' : ''}`}>
-                    <label htmlFor="contact-email" className="contact__label">Email Address *</label>
+                  <div className={`contact__field${errors.email ? ' has-error' : ''}`}>
+                    <label htmlFor="contact-email">Email Address *</label>
                     <input
                       id="contact-email"
                       type="email"
                       name="from_email"
-                      placeholder="john@example.com"
+                      placeholder="alex@company.com"
                       value={formData.email}
-                      onChange={e => handleChange({ target: { name: 'email', value: e.target.value } })}
-                      className="contact__input"
+                      onChange={(e) => handleField('email', e.target.value)}
                       autoComplete="email"
                       required
                     />
-                    {errors.email && <p className="contact__error" role="alert">{errors.email}</p>}
+                    {errors.email && <span className="contact__error" role="alert">{errors.email}</span>}
                   </div>
                 </div>
 
-                {/* Subject */}
-                <div className="contact__field">
-                  <label htmlFor="contact-subject" className="contact__label">Subject</label>
-                  <input
-                    id="contact-subject"
-                    type="text"
-                    name="subject"
-                    placeholder="Project inquiry, collaboration..."
-                    value={formData.subject}
-                    onChange={e => handleChange({ target: { name: 'subject', value: e.target.value } })}
-                    className="contact__input"
-                  />
+                <div className="contact__row">
+                  <div className="contact__field">
+                    <label htmlFor="contact-type">Project Type</label>
+                    <select
+                      id="contact-type"
+                      name="project_type"
+                      value={projectType}
+                      onChange={(e) => onServiceChange?.(e.target.value)}
+                    >
+                      {SERVICES_LIST.map((srv) => (
+                        <option key={srv.id} value={srv.title}>
+                          {srv.title}
+                        </option>
+                      ))}
+                      <option value="Other / Custom Collaboration">Other / Custom Collaboration</option>
+                    </select>
+                  </div>
+
+                  <div className="contact__field">
+                    <label htmlFor="contact-budget">Budget (Optional)</label>
+                    <select
+                      id="contact-budget"
+                      name="budget"
+                      value={formData.budget}
+                      onChange={(e) => handleField('budget', e.target.value)}
+                    >
+                      {BUDGET_OPTIONS.map((b) => (
+                        <option key={b} value={b}>
+                          {b}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
 
-                {/* Message */}
-                <div className={`contact__field${errors.message ? ' contact__field--error' : ''}`}>
-                  <label htmlFor="contact-message" className="contact__label">Message *</label>
+                <div className={`contact__field${errors.message ? ' has-error' : ''}`}>
+                  <label htmlFor="contact-message">Project Details *</label>
                   <textarea
                     id="contact-message"
                     name="message"
                     rows={5}
-                    placeholder="Tell me about your project, timeline, and budget..."
+                    placeholder="Tell me about your goals, timeline, and what you're looking to build..."
                     value={formData.message}
-                    onChange={e => handleChange({ target: { name: 'message', value: e.target.value } })}
-                    className="contact__input contact__textarea"
+                    onChange={(e) => handleField('message', e.target.value)}
                     required
                   />
-                  {errors.message && <p className="contact__error" role="alert">{errors.message}</p>}
+                  {errors.message && <span className="contact__error" role="alert">{errors.message}</span>}
                 </div>
 
-                <div className="contact__form-actions">
-                  <button type="submit" className="btn-primary contact__submit" disabled={status === 'loading'}>
-                    {status === 'loading' ? (
-                      <><span className="contact__spinner" aria-hidden="true" />Sending...</>
-                    ) : (
-                      <><Send size={16} strokeWidth={2} />Send Message</>
-                    )}
-                  </button>
-                  <button type="button" className="btn-secondary" onClick={handleWhatsApp}>
-                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12.004 2C6.478 2 2 6.478 2 12.004c0 1.792.474 3.555 1.372 5.1L2 22l4.938-1.355A10.005 10.005 0 0 0 12.004 22C17.53 22 22 17.528 22 12.004S17.53 2 12.004 2zm0 18.191a8.18 8.18 0 0 1-4.16-1.132l-.299-.178-3.089.849.841-3.062-.194-.311A8.19 8.19 0 0 1 3.813 12.004c0-4.52 3.675-8.194 8.191-8.194 4.517 0 8.191 3.674 8.191 8.194 0 4.517-3.674 8.191-8.191 8.191z"/></svg>
-                    WhatsApp
-                  </button>
-                </div>
-
-                {status === 'error' && (
-                  <p className="contact__send-error" role="alert">
-                    <AlertTriangle size={16} /> Something went wrong. Please try via WhatsApp or email directly.
-                  </p>
-                )}
-
+                {/* Hidden compatibility fields for EmailJS template */}
+                <input
+                  type="hidden"
+                  name="subject"
+                  value={`${projectType} (${formData.budget})`}
+                />
                 <input type="hidden" name="to_name" value="Shivansh" />
+
+                <div className="contact__actions">
+                  <MagneticButton
+                    as="button"
+                    type="submit"
+                    className="btn-lime"
+                    disabled={status === 'loading'}
+                  >
+                    <Send size={16} />
+                    <span>{status === 'loading' ? 'Sending...' : 'Send Project Brief'}</span>
+                  </MagneticButton>
+
+                  <button
+                    type="button"
+                    className="btn-outline"
+                    onClick={() => openWhatsApp(true)}
+                  >
+                    <MessageCircle size={16} />
+                    <span>Send via WhatsApp</span>
+                  </button>
+                </div>
+
+                {status === 'fallback' && (
+                  <div className="contact__fallback" role="status">
+                    <AlertTriangle size={16} />
+                    <div>
+                      <p>
+                        Direct mail relay isn&apos;t active on this local preview — send your
+                        prefilled brief immediately via WhatsApp or your Email app:
+                      </p>
+                      <div className="contact__fallback-btns">
+                        <button type="button" onClick={() => openWhatsApp(true)}>
+                          Open WhatsApp with Brief
+                        </button>
+                        <button type="button" onClick={openMailClient}>
+                          Open Email App
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </form>
             )}
           </motion.div>

@@ -2,21 +2,21 @@ import { useRef } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Float } from '@react-three/drei'
 
-function SubtleTorusField({ reduced }) {
+function ChampagneTorusField({ reduced }) {
   const meshRef = useRef(null)
 
   useFrame((_, delta) => {
     if (reduced || !meshRef.current) return
     const dt = Math.min(delta, 0.05)
-    meshRef.current.rotation.x += dt * 0.08
-    meshRef.current.rotation.y += dt * 0.12
+    meshRef.current.rotation.x += dt * 0.07
+    meshRef.current.rotation.y += dt * 0.1
   })
 
   return (
-    <Float speed={reduced ? 0 : 1.2} rotationIntensity={0.2} floatIntensity={0.35}>
-      <mesh ref={meshRef} scale={1.65}>
-        <torusKnotGeometry args={[1.1, 0.28, 120, 18]} />
-        <meshBasicMaterial color="#C6FF4D" wireframe transparent opacity={0.12} />
+    <Float speed={reduced ? 0 : 1.1} rotationIntensity={0.2} floatIntensity={0.3}>
+      <mesh ref={meshRef} scale={1.75}>
+        <torusKnotGeometry args={[1.1, 0.26, 120, 18]} />
+        <meshBasicMaterial color="#E5C9A8" wireframe transparent opacity={0.11} />
       </mesh>
     </Float>
   )
@@ -30,7 +30,7 @@ export default function Contact3DCanvas({ reduced = false }) {
         dpr={[1, 1.25]}
         gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}
       >
-        <SubtleTorusField reduced={reduced} />
+        <ChampagneTorusField reduced={reduced} />
       </Canvas>
     </div>
   )

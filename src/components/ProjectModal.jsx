@@ -102,10 +102,10 @@ export default function ProjectModal({ project, onClose }) {
                       href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn-lime"
+                      className="btn-champagne"
                     >
                       <span>Visit Live Website</span>
-                      <ArrowUpRight size={17} />
+                      <ArrowUpRight size={16} />
                     </a>
                   ) : (
                     <span className="project-modal__private-note">
@@ -114,7 +114,7 @@ export default function ProjectModal({ project, onClose }) {
                     </span>
                   )}
 
-                  <button type="button" className="btn-outline" onClick={onClose}>
+                  <button type="button" className="btn-velvet" onClick={onClose}>
                     Close Preview
                   </button>
                 </div>

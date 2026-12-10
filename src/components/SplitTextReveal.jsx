@@ -62,8 +62,8 @@ export default function SplitTextReveal({
               initial={{ y: '100%', opacity: 0 }}
               animate={shouldShow ? { y: '0%', opacity: 1 } : { y: '100%', opacity: 0 }}
               transition={{
-                duration: 0.65,
-                delay: delay + idx * 0.04,
+                duration: 0.48,
+                delay: delay + idx * 0.03,
                 ease: [0.16, 1, 0.3, 1],
               }}
             >

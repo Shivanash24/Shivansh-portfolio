@@ -14,10 +14,10 @@ export default function CustomCursor() {
 
     document.body.classList.add('has-custom-cursor')
 
-    let mouseX = -100
-    let mouseY = -100
-    let ringX = -100
-    let ringY = -100
+    let mouseX = -120
+    let mouseY = -120
+    let ringX = -120
+    let ringY = -120
     let rafId = 0
 
     const onMove = (e) => {
@@ -47,10 +47,10 @@ export default function CustomCursor() {
     const onLeave = () => setVisible(false)
 
     const tick = () => {
-      ringX += (mouseX - ringX) * 0.18
-      ringY += (mouseY - ringY) * 0.18
+      ringX += (mouseX - ringX) * 0.16
+      ringY += (mouseY - ringY) * 0.16
       if (ringRef.current) {
-        ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`
+        ringRef.current.style.transform = `translate3d(${ringX.toFixed(2)}px, ${ringY.toFixed(2)}px, 0) translate(-50%, -50%)`
       }
       rafId = requestAnimationFrame(tick)
     }

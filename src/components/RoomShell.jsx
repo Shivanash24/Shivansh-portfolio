@@ -1,6 +1,6 @@
+import { useEffect, useRef, useState } from 'react'
 import {
   ArrowLeft,
-  ArrowRight,
   ArrowUp,
   ArrowUpRight,
   Grid2x2,
@@ -9,7 +9,16 @@ import {
   VolumeX,
 } from 'lucide-react'
 import { DOORS, SITE_META } from '../data/portfolioData'
+import useReducedMotionPref from '../hooks/useReducedMotionPref'
+import { studioAudio } from '../utils/studioAudio'
 import './RoomShell.css'
+
+const DOOR_MODULES = {
+  about: 'about.tsx',
+  work: 'exhibits.json',
+  services: 'studio.config',
+  contact: 'dispatch.api',
+}
 
 export default function RoomShell({
   activeDoorId,
@@ -22,14 +31,33 @@ export default function RoomShell({
   onOpenTerminal,
   children,
 }) {
+  const reduced = useReducedMotionPref()
+  const [openingNextId, setOpeningNextId] = useState(null)
+  const navTimerRef = useRef(0)
+
   const currentIdx = DOORS.findIndex((d) => d.id === activeDoorId)
   const currentDoor = DOORS[currentIdx] || DOORS[0]
-  const prevDoor = DOORS[(currentIdx - 1 + DOORS.length) % DOORS.length]
-  const nextDoor = DOORS[(currentIdx + 1) % DOORS.length]
+  const portalDoors = DOORS.filter((d) => d.id !== activeDoorId)
+
+  useEffect(() => {
+    return () => clearTimeout(navTimerRef.current)
+  }, [])
 
   const scrollToTop = () => {
-    if (window.__lenis) window.__lenis.scrollTo(0)
-    else window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleEnterPortalDoor = (doorId) => {
+    if (openingNextId) return
+    onPrefetchDoor?.(doorId)
+    setOpeningNextId(doorId)
+    studioAudio.playDoorOpen()
+
+    clearTimeout(navTimerRef.current)
+    navTimerRef.current = window.setTimeout(() => {
+      setOpeningNextId(null)
+      onSelectDoor(doorId)
+    }, reduced ? 100 : 440)
   }
 
   return (
@@ -99,44 +127,73 @@ export default function RoomShell({
       {/* Spatial Room Environment */}
       <main className="room-shell__main">{children}</main>
 
-      {/* Cross-Room Navigation & Luxury Footer */}
+      {/* Interactive 3D Exit Doors + Studio Footer */}
       <footer className="room-footer">
         <div className="container">
-          <div className="room-pager" aria-label="Section navigation">
-            <button
-              type="button"
-              className="room-pager__card"
-              onMouseEnter={() => onPrefetchDoor?.(prevDoor.id)}
-              onClick={() => onSelectDoor(prevDoor.id)}
-            >
-              <span className="room-pager__dir">
-                <ArrowLeft size={14} /> Previous Room
-              </span>
-              <strong className="room-pager__title">{prevDoor.title}</strong>
-              <span className="room-pager__sub">{prevDoor.roomName}</span>
-            </button>
+          <div className="room-portals">
+            <div className="room-portals__head">
+              <div>
+                <p className="room-portals__eyebrow">NEXT CORRIDOR // STEP STRAIGHT THROUGH</p>
+                <h2 className="room-portals__title">Continue Exploring Through Another Door.</h2>
+              </div>
 
-            <button
-              type="button"
-              className="room-pager__center"
-              onClick={onReturnToDoors}
-            >
-              <Grid2x2 size={16} />
-              <span>Back to the Doors</span>
-            </button>
+              <button
+                type="button"
+                className="room-portals__hallway-btn"
+                onClick={onReturnToDoors}
+              >
+                <Grid2x2 size={15} />
+                <span>Main 4-Door Hallway</span>
+              </button>
+            </div>
 
-            <button
-              type="button"
-              className="room-pager__card room-pager__card--right"
-              onMouseEnter={() => onPrefetchDoor?.(nextDoor.id)}
-              onClick={() => onSelectDoor(nextDoor.id)}
-            >
-              <span className="room-pager__dir">
-                Next Room <ArrowRight size={14} />
-              </span>
-              <strong className="room-pager__title">{nextDoor.title}</strong>
-              <span className="room-pager__sub">{nextDoor.roomName}</span>
-            </button>
+            <nav className="room-portals__grid" aria-label="Direct doors to other sections">
+              {portalDoors.map((door) => {
+                const isOpening = openingNextId === door.id
+                return (
+                  <button
+                    key={door.id}
+                    type="button"
+                    className={`portal-door portal-door--${door.motif}${isOpening ? ' is-opening' : ''}`}
+                    data-cursor-label="CLICK TO OPEN"
+                    onMouseEnter={() => {
+                      onPrefetchDoor?.(door.id)
+                      studioAudio.playDoorHover()
+                    }}
+                    onFocus={() => onPrefetchDoor?.(door.id)}
+                    onClick={() => handleEnterPortalDoor(door.id)}
+                    aria-label={`Open ${door.doorLabel}: ${door.title}`}
+                  >
+                    <div className="portal-door__frame">
+                      <div className="portal-door__lintel" aria-hidden="true">
+                        <span>{door.roman}</span>
+                      </div>
+
+                      <div className="portal-door__cavity" aria-hidden="true">
+                        <div className="portal-door__glow" />
+                        <span className="portal-door__enter">ENTERING {door.num}</span>
+                      </div>
+
+                      <div className="portal-door__slab" aria-hidden="true">
+                        <div className="portal-door__face">
+                          <span className="portal-door__roman">{door.roman}</span>
+                          <div className="portal-door__motif" />
+                          <span className="portal-door__module">{DOOR_MODULES[door.id]}</span>
+                          <span className="portal-door__knob" />
+                        </div>
+                        <div className="portal-door__edge" />
+                      </div>
+                    </div>
+
+                    <div className="portal-door__meta">
+                      <span className="portal-door__code">{door.doorLabel}</span>
+                      <strong className="portal-door__name">{door.title}</strong>
+                      <span className="portal-door__sub">{door.roomName}</span>
+                    </div>
+                  </button>
+                )
+              })}
+            </nav>
           </div>
 
           <div className="room-footer__meta">

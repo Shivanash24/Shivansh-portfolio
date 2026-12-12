@@ -55,6 +55,54 @@ function ChampagneParticleLayer({ count, color, size, speed, reduced }) {
   return <points ref={pointsRef} geometry={geometry} material={material} frustumCulled={false} />
 }
 
+function HallwayArchitecturalRings({ reduced }) {
+  const outerRef = useRef(null)
+  const innerRef = useRef(null)
+
+  const { outerGeo, innerGeo, outerMat, innerMat } = useMemo(
+    () => ({
+      outerGeo: new THREE.TorusGeometry(4.35, 0.014, 6, 64),
+      innerGeo: new THREE.TorusGeometry(3.45, 0.011, 6, 56),
+      outerMat: new THREE.MeshBasicMaterial({
+        color: '#E5C9A8',
+        wireframe: true,
+        transparent: true,
+        opacity: 0.16,
+      }),
+      innerMat: new THREE.MeshBasicMaterial({
+        color: '#B88C83',
+        wireframe: true,
+        transparent: true,
+        opacity: 0.2,
+      }),
+    }),
+    []
+  )
+
+  useEffect(() => {
+    return () => {
+      outerGeo.dispose()
+      innerGeo.dispose()
+      outerMat.dispose()
+      innerMat.dispose()
+    }
+  }, [outerGeo, innerGeo, outerMat, innerMat])
+
+  useFrame((_, delta) => {
+    if (reduced) return
+    const dt = Math.min(delta, 0.05)
+    if (outerRef.current) outerRef.current.rotation.z += dt * 0.035
+    if (innerRef.current) innerRef.current.rotation.z -= dt * 0.048
+  })
+
+  return (
+    <group position={[0, 0.15, -2.4]} rotation={[Math.PI / 2.8, 0, 0]}>
+      <mesh ref={outerRef} geometry={outerGeo} material={outerMat} />
+      <mesh ref={innerRef} geometry={innerGeo} material={innerMat} rotation={[0.35, 0.2, 0]} />
+    </group>
+  )
+}
+
 function HallwayCameraRig({ mouseRef, reduced }) {
   useFrame((state) => {
     if (reduced) return
@@ -96,6 +144,7 @@ export default function HallwayAtmosphere3D({ reduced = false, paused = false })
       >
         <color attach="background" args={['#17131C']} />
         <HallwayCameraRig mouseRef={mouseRef} reduced={reduced} />
+        <HallwayArchitecturalRings reduced={reduced} />
         <ChampagneParticleLayer
           count={goldCount}
           color="#E5C9A8"

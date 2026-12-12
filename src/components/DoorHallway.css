@@ -26,8 +26,7 @@
   transform: translateX(-50%);
   width: min(1000px, 95vw);
   height: 440px;
-  background: radial-gradient(ellipse at center, rgba(229, 201, 168, 0.13) 0%, rgba(184, 140, 131, 0.05) 45%, transparent 72%);
-  filter: blur(40px);
+  background: radial-gradient(ellipse at center, rgba(229, 201, 168, 0.14) 0%, rgba(184, 140, 131, 0.05) 45%, transparent 72%);
   pointer-events: none;
   z-index: 1;
 }
@@ -123,13 +122,12 @@
   padding: 0 14px;
   border-radius: var(--radius-full);
   border: 1px solid var(--border);
-  background: rgba(33, 27, 39, 0.75);
+  background: rgba(33, 27, 39, 0.92);
   color: var(--text-muted);
   font-family: var(--font-tech);
   font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  backdrop-filter: blur(10px);
   transition: border-color 0.25s ease, color 0.25s ease;
 }
 
@@ -253,8 +251,12 @@
 }
 
 @media (max-width: 639px) {
+  .door-bay {
+    gap: 8px;
+  }
+
   .door-frame {
-    aspect-ratio: 3 / 4.1;
+    aspect-ratio: 3 / 3.65;
     padding: 8px 8px 0;
     border-radius: 12px 12px 3px 3px;
   }

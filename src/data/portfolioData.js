@@ -1,7 +1,7 @@
-import hostvaultShot from '../assets/projects/hostvault-live.jpg'
-import woklShot from '../assets/projects/wokl-live.jpg'
-import studioHimmatShot from '../assets/projects/studiohimmat-live.jpg'
-import shopframeShot from '../assets/projects/shopframe-navbar.jpg'
+import hostvaultShot from '../assets/projects/hostvault-live.webp'
+import woklShot from '../assets/projects/wokl-live.webp'
+import studioHimmatShot from '../assets/projects/studiohimmat-live.webp'
+import shopframeShot from '../assets/projects/shopframe-navbar.webp'
 
 export const SITE_META = {
   brand: 'Shivansh Web Studios',
@@ -23,6 +23,7 @@ export const DOORS = [
     num: '01',
     roman: 'I',
     doorLabel: 'DOOR 01 — ABOUT ME',
+    roomName: 'Luxury Creative Library',
     title: 'About Me',
     subtitle: 'Background, Craft & Stack',
     tease: 'The mind behind the architecture — BCA graduate, engineer & designer.',
@@ -33,6 +34,7 @@ export const DOORS = [
     num: '02',
     roman: 'II',
     doorLabel: 'DOOR 02 — MY WORK',
+    roomName: 'Interactive Digital Art Gallery',
     title: 'My Work',
     subtitle: 'Selected Builds & Case Studies',
     tease: 'Production web apps, Shopify stores, and custom merchant platforms.',
@@ -43,6 +45,7 @@ export const DOORS = [
     num: '03',
     roman: 'III',
     doorLabel: 'DOOR 03 — SERVICES',
+    roomName: 'Futuristic Creative Workshop',
     title: 'Services',
     subtitle: 'Capabilities & Process',
     tease: 'End-to-end engineering, Shopify ecosystems & refined product UI/UX.',
@@ -53,6 +56,7 @@ export const DOORS = [
     num: '04',
     roman: 'IV',
     doorLabel: 'DOOR 04 — CONTACT',
+    roomName: 'Luxury Private Lounge',
     title: 'Contact',
     subtitle: 'Start a Conversation',
     tease: 'Discuss a build, collaboration, or bespoke digital experience.',
@@ -71,6 +75,7 @@ export const SKILL_CATEGORIES = [
   {
     id: 'frontend',
     label: 'Frontend',
+    volume: 'VOL. I',
     summary: 'Expressive, responsive interfaces engineered with modern React ecosystems.',
     items: [
       { name: 'HTML', tag: 'Semantic Core', detail: 'Accessible structure, clean landmarks, and SEO-first markup.' },
@@ -86,6 +91,7 @@ export const SKILL_CATEGORIES = [
   {
     id: 'backend',
     label: 'Backend',
+    volume: 'VOL. II',
     summary: 'Reliable server architectures, APIs, and structured data persistence.',
     items: [
       { name: 'Node.js', tag: 'Runtime', detail: 'Scalable APIs, webhooks, and custom backend services.' },
@@ -98,6 +104,7 @@ export const SKILL_CATEGORIES = [
   {
     id: 'shopify',
     label: 'Shopify',
+    volume: 'VOL. III',
     summary: 'Bespoke storefronts, Theme 2.0 systems, and embedded merchant apps.',
     items: [
       { name: 'Liquid', tag: 'Templating', detail: 'Custom sections, metafields, dynamic filtering, and cart logic.' },
@@ -111,6 +118,7 @@ export const SKILL_CATEGORIES = [
   {
     id: 'design',
     label: 'Design',
+    volume: 'VOL. IV',
     summary: 'Editorial typography, product flows, and brand asset creation.',
     items: [
       { name: 'Figma', tag: 'UI/UX Systems', detail: 'Interactive prototypes, wireframes, and cohesive design tokens.' },
@@ -182,67 +190,104 @@ export const EXPERIENCE_TIMELINE = [
 
 export const SERVICES_LIST = [
   {
-    id: 'website-development',
+    id: 'full-stack-development',
     num: '01',
-    title: 'Website Development',
-    desc: 'Editorial, fast-loading websites tailored to elevate brand identity with deliberate motion and responsive clarity.',
-    highlights: ['Responsive Build', 'Cinematic Motion', 'Technical SEO'],
+    title: 'Full Stack Web Development',
+    station: 'ATELIER CORE // FULL STACK',
+    desc: 'End-to-end applications powered by React, Next.js, Node.js, Express, MongoDB, Mongoose, and Prisma.',
+    highlights: ['React & Next.js', 'REST APIs & Auth', 'MongoDB & Prisma'],
+    accentHex: '#E5C9A8',
+    shape: 'octa',
   },
   {
-    id: 'full-stack-development',
+    id: 'react-development',
     num: '02',
-    title: 'Full Stack Web Development',
-    desc: 'End-to-end applications built with React, Next.js, Node.js, Express, MongoDB, Mongoose, and Prisma.',
-    highlights: ['React & Next.js', 'REST APIs', 'MongoDB & Prisma'],
+    title: 'React Development',
+    station: 'WORKBENCH 02 // INTERACTIVE UI',
+    desc: 'Fluid component architectures, state orchestration, and responsive web interfaces engineered for 60fps interaction.',
+    highlights: ['Component Systems', 'Motion & 3D', 'State Architecture'],
+    accentHex: '#D4B28B',
+    shape: 'torus',
   },
   {
     id: 'shopify-store-development',
     num: '03',
     title: 'Shopify Store Development',
+    station: 'WORKBENCH 03 // COMMERCE LAUNCH',
     desc: 'Complete D2C and luxury Shopify store launches structured for storytelling, catalog discovery, and conversion.',
-    highlights: ['Store Architecture', 'Collection UX', 'Checkout Flow'],
+    highlights: ['Store Setup', 'Collection UX', 'Checkout Flow'],
+    accentHex: '#B88C83',
+    shape: 'icosa',
   },
   {
     id: 'shopify-custom-theme',
     num: '04',
     title: 'Shopify Custom Theme Development',
-    desc: 'Bespoke Theme 2.0 and Dawn-based storefronts built in clean Liquid and modular JavaScript.',
-    highlights: ['Theme 2.0', 'Custom Liquid', 'Performance First'],
+    station: 'WORKBENCH 04 // THEME 2.0',
+    desc: 'Bespoke Theme 2.0 and Dawn-based storefronts crafted in clean Liquid and modular JavaScript without app bloat.',
+    highlights: ['Theme 2.0', 'Custom Liquid', 'Speed First'],
+    accentHex: '#E5C9A8',
+    shape: 'dodeca',
   },
   {
     id: 'shopify-app-development',
     num: '05',
     title: 'Shopify App Development',
-    desc: 'Embedded Shopify apps built with Remix, Polaris, Shopify CLI, Theme App Extensions, and Billing API.',
-    highlights: ['Remix & Polaris', 'App Extensions', 'Billing Integration'],
+    station: 'WORKBENCH 05 // EMBEDDED SAAS',
+    desc: 'Embedded Shopify merchant apps built with Remix, Polaris, Shopify CLI, Theme App Extensions, and Billing API.',
+    highlights: ['Remix & Polaris', 'App Extensions', 'Billing API'],
+    accentHex: '#C9A99B',
+    shape: 'torusKnot',
   },
   {
     id: 'ui-ux-design',
     num: '06',
     title: 'UI/UX Design',
-    desc: 'Thoughtful interface systems, user flows, and interactive prototypes crafted in Figma before production.',
-    highlights: ['Figma Systems', 'Wireframing', 'Visual Hierarchy'],
+    station: 'WORKBENCH 06 // DESIGN SYSTEM',
+    desc: 'Editorial interfaces, user journeys, and cohesive design systems crafted in Figma before production code.',
+    highlights: ['Figma Systems', 'Prototyping', 'Visual Hierarchy'],
+    accentHex: '#B88C83',
+    shape: 'octa',
   },
   {
     id: 'ecommerce-development',
     num: '07',
-    title: 'E-Commerce Development',
+    title: 'E-commerce Development',
+    station: 'WORKBENCH 07 // ONLINE RETAIL',
     desc: 'High-trust online retail experiences engineered for product showcase clarity and effortless mobile purchasing.',
     highlights: ['Catalog Design', 'Cart Experience', 'Mobile Commerce'],
+    accentHex: '#E5C9A8',
+    shape: 'icosa',
   },
   {
     id: 'landing-page-development',
     num: '08',
     title: 'Landing Page Development',
-    desc: 'Narrative-driven product and campaign launch pages engineered to stand apart and drive measurable action.',
-    highlights: ['Storytelling UI', 'Interactive Previews', 'Fast Load'],
+    station: 'WORKBENCH 08 // LAUNCH STAGE',
+    desc: 'Narrative-driven product and campaign launch pages designed to command attention and drive measurable action.',
+    highlights: ['Storytelling UI', 'Interactive Previews', 'Fast Paint'],
+    accentHex: '#D4B28B',
+    shape: 'torus',
   },
   {
-    id: 'website-redesign-optimization',
+    id: 'website-redesign',
     num: '09',
-    title: 'Website Redesign & Optimization',
-    desc: 'Reimagining legacy websites into refined, accessible, high-performing digital experiences.',
+    title: 'Website Redesign',
+    station: 'WORKBENCH 09 // MODERNIZATION',
+    desc: 'Reimagining legacy websites into refined, accessible, high-performing digital experiences with stronger craft.',
     highlights: ['Visual Overhaul', 'Core Web Vitals', 'Clean Refactor'],
+    accentHex: '#B88C83',
+    shape: 'dodeca',
+  },
+  {
+    id: 'web-application-development',
+    num: '10',
+    title: 'Web Application Development',
+    station: 'WORKBENCH 10 // CUSTOM TOOLS',
+    desc: 'Role-based dashboards, SaaS tools, and interactive client platforms built for reliability and clarity.',
+    highlights: ['Custom Dashboards', 'API Integration', 'Scalable Data'],
+    accentHex: '#E5C9A8',
+    shape: 'torusKnot',
   },
 ]
 
@@ -250,14 +295,15 @@ export const PROCESS_STEPS = [
   { num: '01', title: 'Discover', desc: 'Clarifying brand voice, user needs, and business objectives.' },
   { num: '02', title: 'Strategize', desc: 'Structuring architecture, user flows, and technology stack.' },
   { num: '03', title: 'Design', desc: 'Crafting editorial typography, layout rhythm, and interactive states.' },
-  { num: '04', title: 'Develop', desc: 'Engineering clean, responsive code and subtle 3D motion.' },
-  { num: '05', title: 'Launch', desc: 'Testing, optimizing performance, and deploying smoothly.' },
+  { num: '04', title: 'Develop', desc: 'Engineering clean, responsive code and lightweight 3D motion.' },
+  { num: '05', title: 'Launch', desc: 'Testing, optimizing Core Web Vitals, and deploying smoothly.' },
 ]
 
 export const FEATURED_PROJECTS = [
   {
     id: 'hostvault',
     num: '01',
+    wing: 'EXHIBIT I',
     title: 'HostVault',
     category: 'Web Platform · Next.js',
     subtitle: 'Hosting & Software Deals Platform · hostvault.online',
@@ -277,6 +323,7 @@ export const FEATURED_PROJECTS = [
   {
     id: 'wokl-studios',
     num: '02',
+    wing: 'EXHIBIT II',
     title: 'Wokl Music Studio',
     category: 'Creative Studio · React',
     subtitle: 'Wokl Studios — Recording & Production · wokl-studios.vercel.app',
@@ -296,6 +343,7 @@ export const FEATURED_PROJECTS = [
   {
     id: 'studio-himmat',
     num: '03',
+    wing: 'EXHIBIT III',
     title: 'Studio Himmat',
     category: 'Luxury Fashion · Shopify',
     subtitle: 'Bespoke Menswear & Womenswear · studiohimmat.com',
@@ -315,6 +363,7 @@ export const FEATURED_PROJECTS = [
   {
     id: 'shopframe',
     num: '04',
+    wing: 'EXHIBIT IV',
     title: 'ShopFrame — Navbar Builder Pro',
     category: 'Shopify Embedded App · SaaS',
     subtitle: 'Visual Navigation Builder for Shopify Merchants',
@@ -337,6 +386,7 @@ export const ARCHIVE_PROJECTS = [
   {
     id: 'leheriya-exports',
     num: '05',
+    wing: 'EXHIBIT V',
     title: 'Leheriya Exports',
     category: 'E-Commerce & Textile Brand',
     subtitle: 'Handcrafted Textile & Export Storefront',
@@ -355,6 +405,7 @@ export const ARCHIVE_PROJECTS = [
   {
     id: 'react-ems',
     num: '06',
+    wing: 'EXHIBIT VI',
     title: 'React Employee Management System',
     category: 'Web Application · React',
     subtitle: 'Role-Based Task & Workforce Dashboard',

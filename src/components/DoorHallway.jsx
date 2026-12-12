@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Volume2, VolumeX } from 'lucide-react'
 import { DOORS, SITE_META } from '../data/portfolioData'
@@ -10,28 +10,24 @@ const HallwayAtmosphere3D = lazy(() => import('./HallwayAtmosphere3D'))
 
 export default function DoorHallway({
   onEnterDoor,
+  onPrefetchDoor,
   soundEnabled,
   onToggleSound,
 }) {
   const reduced = useReducedMotionPref()
   const [hoveredDoor, setHoveredDoor] = useState(null)
   const [openingDoor, setOpeningDoor] = useState(null)
-  const [isMobile, setIsMobile] = useState(false)
-
-  useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < 768)
-    check()
-    window.addEventListener('resize', check)
-    return () => window.removeEventListener('resize', check)
-  }, [])
+  const timerRef = useRef(0)
 
   const handleOpen = (doorId) => {
     if (openingDoor) return
+    onPrefetchDoor?.(doorId)
     setOpeningDoor(doorId)
     studioAudio.playDoorOpen()
 
-    const delay = reduced ? 160 : 920
-    setTimeout(() => {
+    const delay = reduced ? 140 : 820
+    clearTimeout(timerRef.current)
+    timerRef.current = window.setTimeout(() => {
       onEnterDoor(doorId)
     }, delay)
   }
@@ -41,12 +37,12 @@ export default function DoorHallway({
       className={`hallway${openingDoor ? ' is-entering' : ''}`}
       aria-label="Entrance Hallway — Choose a door"
     >
-      {/* Ambient 3D Particles & Camera Drift */}
+      {/* Lightweight 3D Atmospheric Particle Field */}
       <Suspense fallback={null}>
-        <HallwayAtmosphere3D reduced={reduced} isMobile={isMobile} />
+        <HallwayAtmosphere3D reduced={reduced} paused={Boolean(openingDoor)} />
       </Suspense>
 
-      {/* Architectural Perspective Floor & Lighting Fog */}
+      {/* Architectural Perspective Floor & Pre-Feathered Lighting */}
       <div className="hallway__ceiling-glow" aria-hidden="true" />
       <div className="hallway__floor" aria-hidden="true">
         <div className="hallway__floor-grid" />
@@ -78,9 +74,9 @@ export default function DoorHallway({
       <div className="hallway__stage">
         <motion.div
           className="hallway__intro"
-          initial={reduced ? false : { opacity: 0, y: 18 }}
+          initial={reduced ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
         >
           <p className="hallway__concept">BEYOND THE SCREEN — ENTER MY CREATIVE WORLD</p>
           <h1 className="hallway__title">STEP INTO MY WORLD</h1>
@@ -90,7 +86,7 @@ export default function DoorHallway({
         </motion.div>
 
         {/* Four 3D Architectural Doors */}
-        <div className="doors-gallery" role="navigation" aria-label="Portfolio sections">
+        <div className="doors-gallery" role="navigation" aria-label="Portfolio rooms">
           {DOORS.map((door, idx) => {
             const isHovered = hoveredDoor === door.id
             const isOpening = openingDoor === door.id
@@ -104,24 +100,27 @@ export default function DoorHallway({
                 data-cursor-label="CLICK TO OPEN"
                 onMouseEnter={() => {
                   setHoveredDoor(door.id)
+                  onPrefetchDoor?.(door.id)
                   studioAudio.playDoorHover()
                 }}
                 onMouseLeave={() => setHoveredDoor(null)}
-                onFocus={() => setHoveredDoor(door.id)}
+                onFocus={() => {
+                  setHoveredDoor(door.id)
+                  onPrefetchDoor?.(door.id)
+                }}
                 onBlur={() => setHoveredDoor(null)}
                 onClick={() => handleOpen(door.id)}
-                aria-label={`${door.doorLabel}: ${door.subtitle}. Click to open.`}
-                initial={reduced ? false : { opacity: 0, y: 28 }}
+                aria-label={`${door.doorLabel}: ${door.roomName}. Click to open.`}
+                initial={reduced ? false : { opacity: 0, y: 22 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.75, delay: 0.12 + idx * 0.09, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.6, delay: 0.08 + idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
               >
-                {/* Architectural Outer Frame & Jamb */}
                 <div className="door-frame">
                   <div className="door-frame__lintel" aria-hidden="true">
                     <span className="door-frame__roman">{door.roman}</span>
                   </div>
 
-                  {/* Interior Threshold Light (revealed when door swings open) */}
+                  {/* Interior Threshold Light */}
                   <div className="door-cavity" aria-hidden="true">
                     <div className="door-cavity__glow" />
                     <span className="door-cavity__hint">ENTERING {door.num}</span>
@@ -130,28 +129,22 @@ export default function DoorHallway({
                   {/* Physical Hinged 3D Door Slab */}
                   <div className="door-slab" aria-hidden="true">
                     <div className="door-slab__face">
-                      {/* Motif Architecture */}
                       <div className="door-slab__ornament">
                         <span className="door-slab__crest">{door.roman}</span>
                         <div className="door-slab__pattern" />
                       </div>
 
-                      {/* Champagne Metallic Handle */}
                       <div className="door-slab__handle">
                         <span className="door-slab__handle-plate" />
                         <span className="door-slab__handle-bar" />
                       </div>
 
-                      {/* Subtle Surface Sheen */}
                       <div className="door-slab__sheen" />
                     </div>
-
-                    {/* 3D Thickness Edge */}
                     <div className="door-slab__edge" />
                   </div>
                 </div>
 
-                {/* Door Plaque & Caption */}
                 <div className="door-caption">
                   <span className="door-caption__code">{door.doorLabel}</span>
                   <strong className="door-caption__title">{door.title}</strong>
@@ -162,12 +155,11 @@ export default function DoorHallway({
           })}
         </div>
 
-        {/* Bottom Instruction */}
         <motion.div
           className="hallway__footer-hint"
           initial={reduced ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.6 }}
+          transition={{ duration: 0.6, delay: 0.45 }}
         >
           <span className="hallway__hint-line" aria-hidden="true" />
           <p>Choose a door to explore.</p>
@@ -175,7 +167,7 @@ export default function DoorHallway({
         </motion.div>
       </div>
 
-      {/* Warm Champagne Bloom Veil During Door Entry */}
+      {/* Warm Champagne Threshold Transition Veil */}
       <div className={`hallway__light-transition${openingDoor ? ' is-active' : ''}`} aria-hidden="true" />
     </section>
   )

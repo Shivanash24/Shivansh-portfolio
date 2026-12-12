@@ -47,6 +47,7 @@
 
 .contact-room__panel {
   padding: clamp(24px, 3vw, 34px);
+  background: rgba(33, 27, 39, 0.92);
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -199,6 +200,7 @@
 .contact-room__form,
 .contact-room__success {
   padding: clamp(24px, 3.2vw, 36px);
+  background: rgba(33, 27, 39, 0.92);
   display: flex;
   flex-direction: column;
   gap: 18px;

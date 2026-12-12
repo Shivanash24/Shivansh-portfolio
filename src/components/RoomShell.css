@@ -1,15 +1,40 @@
+@keyframes roomReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 .room-shell {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  animation: roomReveal 0.45s var(--ease-lux) both;
+  transition: opacity 0.32s ease, transform 0.38s var(--ease-lux);
+}
+
+.room-shell.is-exiting {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0) scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-shell {
+    animation: none;
+  }
 }
 
 .room-shell__main {
+  position: relative;
   flex: 1;
   padding-top: 84px;
 }
 
-/* ─── STICKY TOP BAR ──────────────────────────────────────── */
+/* ─── STICKY TOP BAR (Lightweight opaque plum, zero expensive scroll blur) ─ */
 .room-nav {
   position: fixed;
   top: 0;
@@ -17,10 +42,8 @@
   right: 0;
   z-index: 90;
   padding: 14px var(--container-pad);
-  background: rgba(23, 19, 28, 0.84);
+  background: rgba(23, 19, 28, 0.94);
   border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
 }
 
 .room-nav__inner {

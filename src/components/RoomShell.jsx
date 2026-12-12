@@ -1,10 +1,21 @@
-import { ArrowLeft, ArrowRight, Grid2x2, Terminal, Volume2, VolumeX, ArrowUpRight, ArrowUp } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  ArrowUpRight,
+  Grid2x2,
+  Terminal,
+  Volume2,
+  VolumeX,
+} from 'lucide-react'
 import { DOORS, SITE_META } from '../data/portfolioData'
 import './RoomShell.css'
 
 export default function RoomShell({
   activeDoorId,
+  isExiting = false,
   onSelectDoor,
+  onPrefetchDoor,
   onReturnToDoors,
   soundEnabled,
   onToggleSound,
@@ -22,7 +33,7 @@ export default function RoomShell({
   }
 
   return (
-    <div className="room-shell">
+    <div className={`room-shell${isExiting ? ' is-exiting' : ''}`}>
       {/* Persistent Top Room Navigation */}
       <header className="room-nav">
         <div className="room-nav__inner">
@@ -36,7 +47,9 @@ export default function RoomShell({
           </button>
 
           <div className="room-nav__indicator" aria-live="polite">
-            <span className="room-nav__badge">{currentDoor.doorLabel}</span>
+            <span className="room-nav__badge">
+              {currentDoor.num} // {currentDoor.roomName}
+            </span>
           </div>
 
           <div className="room-nav__controls">
@@ -46,9 +59,10 @@ export default function RoomShell({
                   key={door.id}
                   type="button"
                   onClick={() => onSelectDoor(door.id)}
+                  onMouseEnter={() => onPrefetchDoor?.(door.id)}
                   className={`room-nav__pill${door.id === activeDoorId ? ' is-active' : ''}`}
                   aria-current={door.id === activeDoorId ? 'page' : undefined}
-                  title={door.doorLabel}
+                  title={`${door.doorLabel} — ${door.roomName}`}
                 >
                   <span className="room-nav__pill-num">{door.num}</span>
                   <span className="room-nav__pill-label">{door.title}</span>
@@ -82,7 +96,7 @@ export default function RoomShell({
         </div>
       </header>
 
-      {/* Room Content */}
+      {/* Spatial Room Environment */}
       <main className="room-shell__main">{children}</main>
 
       {/* Cross-Room Navigation & Luxury Footer */}
@@ -92,13 +106,14 @@ export default function RoomShell({
             <button
               type="button"
               className="room-pager__card"
+              onMouseEnter={() => onPrefetchDoor?.(prevDoor.id)}
               onClick={() => onSelectDoor(prevDoor.id)}
             >
               <span className="room-pager__dir">
-                <ArrowLeft size={14} /> Previous Door
+                <ArrowLeft size={14} /> Previous Room
               </span>
               <strong className="room-pager__title">{prevDoor.title}</strong>
-              <span className="room-pager__sub">{prevDoor.doorLabel}</span>
+              <span className="room-pager__sub">{prevDoor.roomName}</span>
             </button>
 
             <button
@@ -113,13 +128,14 @@ export default function RoomShell({
             <button
               type="button"
               className="room-pager__card room-pager__card--right"
+              onMouseEnter={() => onPrefetchDoor?.(nextDoor.id)}
               onClick={() => onSelectDoor(nextDoor.id)}
             >
               <span className="room-pager__dir">
-                Next Door <ArrowRight size={14} />
+                Next Room <ArrowRight size={14} />
               </span>
               <strong className="room-pager__title">{nextDoor.title}</strong>
-              <span className="room-pager__sub">{nextDoor.doorLabel}</span>
+              <span className="room-pager__sub">{nextDoor.roomName}</span>
             </button>
           </div>
 

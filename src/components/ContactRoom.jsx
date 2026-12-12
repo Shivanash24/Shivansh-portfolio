@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   AlertTriangle,
@@ -13,11 +13,10 @@ import {
 import emailjs from '@emailjs/browser'
 import { SERVICES_LIST, SITE_META } from '../data/portfolioData'
 import useReducedMotionPref from '../hooks/useReducedMotionPref'
+import LoungeScene3D from './LoungeScene3D'
 import SplitTextReveal from './SplitTextReveal'
 import MagneticButton from './MagneticButton'
 import './ContactRoom.css'
-
-const Contact3DCanvas = lazy(() => import('./Contact3DCanvas'))
 
 // Replace with your live EmailJS credentials when deploying
 const EMAILJS_SERVICE_ID = 'YOUR_SERVICE_ID'
@@ -42,7 +41,7 @@ export default function ContactRoom({ preselectedService = '', onServiceChange }
     budget: 'Prefer not to specify',
     message: '',
   })
-  const projectType = preselectedService || 'Website Development'
+  const projectType = preselectedService || 'Full Stack Web Development'
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState('idle') // idle | loading | success | fallback
   const [copied, setCopied] = useState(false)
@@ -102,7 +101,7 @@ export default function ContactRoom({ preselectedService = '', onServiceChange }
     setStatus('loading')
 
     if (isPlaceholder) {
-      setTimeout(() => setStatus('fallback'), 320)
+      setTimeout(() => setStatus('fallback'), 300)
       return
     }
 
@@ -115,7 +114,7 @@ export default function ContactRoom({ preselectedService = '', onServiceChange }
       )
       setStatus('success')
       setFormData({ name: '', email: '', budget: 'Prefer not to specify', message: '' })
-      onServiceChange?.('Website Development')
+      onServiceChange?.('Full Stack Web Development')
     } catch {
       setStatus('fallback')
     }
@@ -133,39 +132,36 @@ export default function ContactRoom({ preselectedService = '', onServiceChange }
 
   return (
     <div className="contact-room">
-      <Suspense fallback={null}>
-        <Contact3DCanvas reduced={reduced} />
-      </Suspense>
+      <LoungeScene3D reduced={reduced} />
 
       <section className="room-section contact-room__section">
         <div className="container">
           <div className="contact-room__head">
             <div className="lux-eyebrow">
               <span className="lux-eyebrow__line" />
-              <span>DOOR 04 — CONTACT</span>
+              <span>ROOM 04 // LUXURY PRIVATE LOUNGE</span>
             </div>
 
             <SplitTextReveal
               as="h1"
-              text="LET'S CREATE SOMETHING UNFORGETTABLE."
-              accentWords={['UNFORGETTABLE']}
+              text="LET'S BUILD SOMETHING EXTRAORDINARY."
+              accentWords={['EXTRAORDINARY']}
               className="lux-display contact-room__title"
               immediate
             />
 
             <p className="lux-lead">
-              Available for freelance collaborations, bespoke Shopify builds, and full-stack web
-              applications worldwide.
+              Have an idea, a project or an opportunity? Let&apos;s turn it into something
+              meaningful.
             </p>
           </div>
 
           <div className="contact-room__grid">
-            {/* Direct Info Column */}
             <motion.div
               className="contact-room__panel velvet-card"
-              initial={reduced ? false : { opacity: 0, y: 20 }}
+              initial={reduced ? false : { opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
+              transition={{ duration: 0.55 }}
             >
               <div className="contact-room__avail">
                 <span className="contact-room__avail-dot" />
@@ -174,7 +170,8 @@ export default function ContactRoom({ preselectedService = '', onServiceChange }
 
               <h2>Direct Correspondence</h2>
               <p className="contact-room__panel-desc">
-                Reach out directly via email or WhatsApp, or send your project brief using the form.
+                Reach out directly via email or WhatsApp, or share your brief using the lounge
+                inquiry form.
               </p>
 
               <div className="contact-room__channels">
@@ -225,11 +222,10 @@ export default function ContactRoom({ preselectedService = '', onServiceChange }
               </div>
             </motion.div>
 
-            {/* Inquiry Form */}
             <motion.div
-              initial={reduced ? false : { opacity: 0, y: 20 }}
+              initial={reduced ? false : { opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
+              transition={{ duration: 0.55, delay: 0.08 }}
             >
               {status === 'success' ? (
                 <div className="contact-room__success velvet-card">

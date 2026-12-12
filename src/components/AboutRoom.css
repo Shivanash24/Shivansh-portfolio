@@ -1,8 +1,25 @@
+.about-room {
+  position: relative;
+}
+
+.room-3d-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.88;
+}
+
+.about-room__content {
+  position: relative;
+  z-index: 2;
+}
+
 .about-hero__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 44px;
-  align-items: center;
+  gap: 40px;
+  align-items: start;
 }
 
 .about-hero__grid > * {
@@ -12,15 +29,14 @@
 @media (min-width: 1024px) {
   .about-hero__grid {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    gap: 56px;
-    align-items: start;
+    gap: 52px;
   }
 }
 
 .about-hero__copy {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 20px;
 }
 
 .about-hero__title {
@@ -28,7 +44,7 @@
 }
 
 .about-hero__lead {
-  font-size: clamp(18px, 1.5vw, 22px);
+  font-size: clamp(18px, 1.45vw, 21px);
   line-height: 1.55;
   color: var(--text-primary);
   max-width: 52ch;
@@ -40,135 +56,100 @@
 }
 
 .about-hero__body {
-  font-size: 16px;
+  font-size: 15.5px;
   line-height: 1.72;
   color: var(--text-muted);
   max-width: 56ch;
-}
-
-.about-hero__facts {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-  padding-top: 6px;
-}
-
-@media (min-width: 560px) {
-  .about-hero__facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.about-fact {
-  padding: 16px 18px;
-  border-radius: var(--radius-md);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.about-fact span {
-  font-family: var(--font-tech);
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--rose);
-}
-
-.about-fact strong {
-  font-family: var(--font-heading);
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--text-primary);
 }
 
 .about-hero__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  padding-top: 8px;
+  padding-top: 6px;
 }
 
-/* 3D Sculpture Alcove */
-.about-alcove {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1 / 1.04;
-  min-height: 400px;
-  overflow: hidden;
-  border-radius: var(--radius-xl);
-  background: radial-gradient(circle at 50% 42%, rgba(41, 33, 46, 0.95), rgba(23, 19, 28, 0.98));
-}
-
-.about-alcove__arch {
-  position: absolute;
-  inset: 18px 18px 0;
-  border: 1px solid rgba(229, 201, 168, 0.16);
-  border-bottom: none;
-  border-radius: 999px 999px 0 0;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.about-alcove__corner {
-  position: absolute;
-  width: 22px;
-  height: 22px;
-  z-index: 3;
-  pointer-events: none;
-}
-
-.about-alcove__corner--tl {
-  top: 14px;
-  left: 14px;
-  border-top: 1.5px solid var(--gold);
-  border-left: 1.5px solid var(--gold);
-}
-
-.about-alcove__corner--br {
-  bottom: 14px;
-  right: 14px;
-  border-bottom: 1.5px solid var(--gold);
-  border-right: 1.5px solid var(--gold);
-}
-
-.about-sculpture-canvas,
-.about-alcove__fallback {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 2;
-}
-
-.about-alcove__caption {
-  position: absolute;
-  left: 22px;
-  right: 22px;
-  bottom: 18px;
-  z-index: 3;
+/* Floating Library Dossier Panel */
+.library-dossier {
+  padding: clamp(24px, 3vw, 32px);
+  background: rgba(33, 27, 39, 0.92);
+  border: 1px solid var(--gold-border);
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.library-dossier__head {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  pointer-events: none;
-}
-
-.about-alcove__caption span {
+  gap: 10px;
   font-family: var(--font-tech);
   font-size: 11px;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   color: var(--gold);
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
 }
 
-.about-alcove__caption small {
+.library-dossier__facts {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 520px) {
+  .library-dossier__facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.library-dossier__fact {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: rgba(23, 19, 28, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.library-dossier__fact span {
   font-family: var(--font-tech);
-  font-size: 11px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--rose);
+}
+
+.library-dossier__fact strong {
+  font-family: var(--font-heading);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.library-dossier__note {
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.library-dossier__note span {
+  font-family: var(--font-tech);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--rose);
+}
+
+.library-dossier__note p {
+  font-size: 13.5px;
+  line-height: 1.6;
   color: var(--text-muted);
 }
 
-/* ─── SKILLS ──────────────────────────────────────────────── */
+/* ─── SKILLS VOLUMES ──────────────────────────────────────── */
 .about-skills__head {
   display: flex;
   flex-direction: column;
@@ -195,7 +176,7 @@
   padding: 0 16px;
   border-radius: var(--radius-full);
   border: 1px solid var(--border);
-  background: var(--bg-secondary);
+  background: rgba(33, 27, 39, 0.9);
   font-family: var(--font-tech);
   font-size: 11.5px;
   letter-spacing: 0.08em;
@@ -233,7 +214,20 @@
   margin-bottom: 18px;
 }
 
-.about-skills__group-bar h3 {
+.about-skills__vol-title {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.about-skills__vol-title span {
+  font-family: var(--font-tech);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--rose);
+}
+
+.about-skills__vol-title h3 {
   font-family: var(--font-editorial);
   font-size: 28px;
   font-weight: 500;
@@ -253,6 +247,7 @@
 
 .lux-skill-card {
   padding: 20px;
+  background: rgba(33, 27, 39, 0.9);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -372,6 +367,7 @@
 
 .about-timeline__card {
   padding: clamp(22px, 3vw, 32px);
+  background: rgba(33, 27, 39, 0.92);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -412,7 +408,7 @@
   padding: 6px 14px;
   border-radius: var(--radius-full);
   border: 1px solid var(--border);
-  background: rgba(23, 19, 28, 0.7);
+  background: rgba(23, 19, 28, 0.85);
   font-family: var(--font-tech);
   font-size: 11.5px;
   color: var(--text-primary);

@@ -3,11 +3,12 @@ import { motion } from 'framer-motion'
 import { ArrowUpRight, Eye, Layers, Lock } from 'lucide-react'
 import { ARCHIVE_PROJECTS, FEATURED_PROJECTS } from '../data/portfolioData'
 import useReducedMotionPref from '../hooks/useReducedMotionPref'
+import GalleryScene3D from './GalleryScene3D'
 import SplitTextReveal from './SplitTextReveal'
 import ProjectModal from './ProjectModal'
 import './WorkRoom.css'
 
-function EditorialMonitor({ project, isHovered, reduced }) {
+function ExhibitionScreen({ project, isHovered, reduced }) {
   const screenRef = useRef(null)
   const imgRef = useRef(null)
   const [scrollDist, setScrollDist] = useState(0)
@@ -18,14 +19,14 @@ function EditorialMonitor({ project, isHovered, reduced }) {
       setScrollDist(Math.max(0, imgRef.current.offsetHeight - screenRef.current.clientHeight))
     }
     measure()
-    window.addEventListener('resize', measure)
+    window.addEventListener('resize', measure, { passive: true })
     return () => window.removeEventListener('resize', measure)
   }, [])
 
   const targetOffset = !reduced && isHovered && scrollDist > 0 ? -Math.min(scrollDist, 420) : 0
 
   return (
-    <div className="work-stage" data-cursor-label="INSPECT">
+    <div className="work-stage" data-cursor-label="INSPECT EXHIBIT">
       <div className="work-monitor">
         <div className="work-monitor__body">
           <div className="work-monitor__chrome" aria-hidden="true">
@@ -42,10 +43,10 @@ function EditorialMonitor({ project, isHovered, reduced }) {
           <motion.div
             className="work-monitor__screen"
             ref={screenRef}
-            initial={reduced ? false : { clipPath: 'inset(8% 0% 8% 0% round 10px)', opacity: 0.7 }}
+            initial={reduced ? false : { clipPath: 'inset(6% 0% 6% 0% round 10px)', opacity: 0.75 }}
             whileInView={{ clipPath: 'inset(0% 0% 0% 0% round 10px)', opacity: 1 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+            viewport={{ once: true, amount: 0.12 }}
+            transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
           >
             <img
               ref={imgRef}
@@ -61,9 +62,7 @@ function EditorialMonitor({ project, isHovered, reduced }) {
                   )
                 }
               }}
-              style={{
-                transform: `translate3d(0, ${targetOffset}px, 0)`,
-              }}
+              style={{ transform: `translate3d(0, ${targetOffset}px, 0)` }}
             />
             <div className="work-monitor__glare" aria-hidden="true" />
           </motion.div>
@@ -78,71 +77,98 @@ function EditorialMonitor({ project, isHovered, reduced }) {
 export default function WorkRoom() {
   const reduced = useReducedMotionPref()
   const cardRefs = useRef([])
+  const metricsRef = useRef([])
   const [hoveredId, setHoveredId] = useState(null)
   const [selectedProject, setSelectedProject] = useState(null)
 
+  // Cache layout geometry on resize so scroll pass never forces reflow (zero layout thrashing)
   useEffect(() => {
     if (reduced) return undefined
     let raf = 0
 
+    const cacheMetrics = () => {
+      metricsRef.current = cardRefs.current.map((card) => {
+        if (!card) return null
+        return {
+          topOffset: parseFloat(getComputedStyle(card).top) || 92,
+          height: card.offsetHeight || 1,
+        }
+      })
+    }
+
     const updateStack = () => {
       raf = 0
-      const cards = cardRefs.current.filter(Boolean)
-      cards.forEach((card, i) => {
+      const cards = cardRefs.current
+      const metrics = metricsRef.current
+      for (let i = 0; i < cards.length; i++) {
+        const card = cards[i]
         const next = cards[i + 1]
-        const dimEl = card.querySelector('.work-card__dim')
+        const m = metrics[i]
+        if (!card || !m) continue
         let progress = 0
         if (next) {
-          const topOffset = parseFloat(getComputedStyle(card).top) || 96
-          const height = card.offsetHeight || 1
           const nextTop = next.getBoundingClientRect().top
-          progress = Math.min(1, Math.max(0, (topOffset + height - nextTop) / height))
+          progress = Math.min(1, Math.max(0, (m.topOffset + m.height - nextTop) / m.height))
         }
         card.style.transform = progress > 0 ? `scale(${(1 - progress * 0.05).toFixed(4)})` : ''
-        if (dimEl) dimEl.style.opacity = (progress * 0.32).toFixed(3)
-      })
+      }
     }
 
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(updateStack)
     }
 
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
+    const onResize = () => {
+      cacheMetrics()
+      onScroll()
+    }
+
+    cacheMetrics()
     updateStack()
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onResize, { passive: true })
 
     return () => {
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
+      window.removeEventListener('resize', onResize)
       if (raf) cancelAnimationFrame(raf)
     }
   }, [reduced])
 
+  const handleCardSpot = (e) => {
+    if (reduced) return
+    const r = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.style.setProperty('--spot-x', `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`)
+    e.currentTarget.style.setProperty('--spot-y', `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`)
+  }
+
   return (
     <div className="work-room">
-      <section className="room-section">
+      <GalleryScene3D reduced={reduced} />
+
+      <section className="room-section work-room__section">
         <div className="container">
           <div className="work-room__header">
             <div>
               <div className="lux-eyebrow">
                 <span className="lux-eyebrow__line" />
-                <span>DOOR 02 — MY WORK</span>
+                <span>ROOM 02 // INTERACTIVE DIGITAL ART GALLERY</span>
               </div>
               <SplitTextReveal
                 as="h1"
-                text="CURATED DIGITAL ARCHITECTURE."
-                accentWords={['DIGITAL', 'ARCHITECTURE']}
+                text="SELECTED WORKS & DIGITAL EXPERIENCES."
+                accentWords={['DIGITAL', 'EXPERIENCES']}
                 className="lux-display work-room__title"
                 immediate
               />
             </div>
             <p className="lux-lead">
-              A selection of live web platforms, luxury Shopify commerce experiences, and custom
-              embedded applications — crafted end to end.
+              A curated exhibition of live web platforms, luxury Shopify storefronts, and embedded
+              merchant software — inspect any piece to examine its architecture.
             </p>
           </div>
 
-          {/* Sticky Editorial Project Gallery */}
           <div className="work-stack">
             {FEATURED_PROJECTS.map((project, index) => {
               const flipped = index % 2 === 1
@@ -155,12 +181,15 @@ export default function WorkRoom() {
                   className={`work-card velvet-card${flipped ? ' is-flipped' : ''}`}
                   style={{ '--stack-i': index }}
                   onMouseEnter={() => setHoveredId(project.id)}
+                  onMouseMove={handleCardSpot}
                   onMouseLeave={() => setHoveredId(null)}
                 >
+                  <div className="work-card__spotlight" aria-hidden="true" />
+
                   <div className="work-card__inner">
                     <div className="work-card__info">
                       <div className="work-card__meta">
-                        <span className="work-card__num">{project.num}</span>
+                        <span className="work-card__num">{project.wing}</span>
                         <span className="work-card__line" aria-hidden="true" />
                         <span className="work-card__cat">{project.category}</span>
                       </div>
@@ -182,7 +211,7 @@ export default function WorkRoom() {
                           onClick={() => setSelectedProject(project)}
                         >
                           <Eye size={15} />
-                          <span>Inspect Project</span>
+                          <span>Inspect Exhibit</span>
                         </button>
 
                         {project.liveUrl ? (
@@ -217,25 +246,23 @@ export default function WorkRoom() {
                         }
                       }}
                     >
-                      <EditorialMonitor
+                      <ExhibitionScreen
                         project={project}
                         isHovered={hoveredId === project.id}
                         reduced={reduced}
                       />
                     </div>
                   </div>
-                  <div className="work-card__dim" aria-hidden="true" />
                 </article>
               )
             })}
           </div>
 
-          {/* Archive Builds */}
           <div className="work-archive">
             <div className="work-archive__head">
               <span className="lux-eyebrow">
                 <span className="lux-eyebrow__line" />
-                Additional Selected Builds
+                Additional Exhibition Archive
               </span>
             </div>
 
@@ -244,13 +271,13 @@ export default function WorkRoom() {
                 <motion.article
                   key={project.id}
                   className="work-archive-card velvet-card"
-                  initial={reduced ? false : { opacity: 0, y: 20 }}
+                  initial={reduced ? false : { opacity: 0, y: 18 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.1 }}
-                  transition={{ duration: 0.5, delay: idx * 0.08 }}
+                  transition={{ duration: 0.45, delay: idx * 0.08 }}
                 >
                   <div className="work-archive-card__top">
-                    <span className="work-card__num">{project.num}</span>
+                    <span className="work-card__num">{project.wing}</span>
                     <span className="work-archive-card__badge">
                       <Layers size={12} />
                       {project.status}

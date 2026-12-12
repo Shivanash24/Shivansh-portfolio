@@ -1,5 +1,4 @@
 import { useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowUpRight, CheckCircle2, Layers, X } from 'lucide-react'
 import './ProjectModal.css'
 
@@ -17,28 +16,20 @@ export default function ProjectModal({ project, onClose }) {
     }
   }, [project, onClose])
 
+  if (!project) return null
+
   return (
-    <AnimatePresence>
-      {project && (
-        <motion.div
-          className="project-modal-backdrop"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.25 }}
-          onClick={onClose}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="project-modal-title"
-        >
-          <motion.div
-            className="project-modal"
-            initial={{ opacity: 0, y: 28, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 18, scale: 0.98 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            onClick={(e) => e.stopPropagation()}
-          >
+    <div
+      className="project-modal-backdrop"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="project-modal-title"
+    >
+      <div
+        className="project-modal"
+        onClick={(e) => e.stopPropagation()}
+      >
             <div className="project-modal__header">
               <div className="project-modal__meta">
                 <span className="project-modal__num">{project.num}</span>
@@ -130,9 +121,7 @@ export default function ProjectModal({ project, onClose }) {
                 </div>
               )}
             </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+      </div>
+    </div>
   )
 }

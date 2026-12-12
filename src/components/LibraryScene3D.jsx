@@ -110,34 +110,22 @@ function LibraryArchitecture({ mouseRef, scrollRef, particleScale, reduced }) {
 
     return {
       shelfGeo: new THREE.BoxGeometry(2.4, 4.6, 0.55),
-      shelfMat: new THREE.MeshStandardMaterial({
-        color: '#211B27',
-        roughness: 0.72,
-        metalness: 0.15,
-      }),
+      shelfMat: new THREE.MeshLambertMaterial({ color: '#211B27' }),
       bookGeo: new THREE.BoxGeometry(1, 1, 1),
-      bookMat: new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.2 }),
-      lampGeo: new THREE.CylinderGeometry(0.036, 0.056, 0.24, 10),
-      lampMat: new THREE.MeshStandardMaterial({
+      bookMat: new THREE.MeshLambertMaterial({ color: '#FFFFFF' }),
+      lampGeo: new THREE.CylinderGeometry(0.036, 0.056, 0.24, 8),
+      lampMat: new THREE.MeshLambertMaterial({
         color: '#C8A37A',
         emissive: '#B88C83',
         emissiveIntensity: 0.45,
-        roughness: 0.4,
-        metalness: 0.6,
       }),
       floorGeo: new THREE.PlaneGeometry(16, 28),
-      floorMat: new THREE.MeshStandardMaterial({
-        color: '#19141F',
-        roughness: 0.45,
-        metalness: 0.25,
-      }),
+      floorMat: new THREE.MeshLambertMaterial({ color: '#19141F' }),
       coreGeo: new THREE.DodecahedronGeometry(0.88, 0),
-      coreMat: new THREE.MeshStandardMaterial({
+      coreMat: new THREE.MeshLambertMaterial({
         color: '#2B2133',
         emissive: '#1B1322',
-        emissiveIntensity: 0.4,
-        metalness: 0.42,
-        roughness: 0.3,
+        emissiveIntensity: 0.45,
         flatShading: true,
       }),
       cageGeo: new THREE.IcosahedronGeometry(1.06, 1),
@@ -248,27 +236,16 @@ function LibraryArchitecture({ mouseRef, scrollRef, particleScale, reduced }) {
 
   return (
     <group>
-      <fog attach="fog" args={['#17131C', 6, 22]} />
-      <ambientLight intensity={0.45} color="#A69AA8" />
-      <pointLight position={[0, 3.2, 1.5]} intensity={4.5} color="#E5C9A8" distance={14} />
-      <pointLight position={[-2.5, 2.2, -6.5]} intensity={3.2} color="#B88C83" distance={12} />
-      <pointLight position={[2.5, 2.2, -11.5]} intensity={3.4} color="#E5C9A8" distance={13} />
+      <ambientLight intensity={0.85} color="#C9BACF" />
+      <directionalLight position={[2, 5, 3]} intensity={1.6} color="#E5C9A8" />
 
-      {/* Floor Plane */}
-      <mesh
-        geometry={floorGeo}
-        material={floorMat}
-        position={[0, -2.15, -7]}
-        rotation={[-Math.PI / 2, 0, 0]}
-      />
-
-      {/* Instanced Bookshelves, Books & Sconces */}
+      {/* Instanced Bookshelves, Books & Brass Sconces */}
       <instancedMesh ref={shelvesRef} args={[shelfGeo, shelfMat, shelfCount]} />
       <instancedMesh ref={booksRef} args={[bookGeo, bookMat, bookCount]} />
       <instancedMesh ref={lampsRef} args={[lampGeo, lampMat, lampCount]} />
 
       {/* Central Library Astrolabe Monolith */}
-      <group ref={astrolabeRef} position={[1.75, 0.25, -0.4]}>
+      <group ref={astrolabeRef} position={[1.85, 0.45, -0.8]}>
         <mesh geometry={coreGeo} material={coreMat} />
         <mesh geometry={cageGeo} material={cageMat} />
         <mesh ref={ringARef} geometry={ringGeo} material={ringMat} rotation={[Math.PI / 3, 0.3, 0]} />
@@ -320,8 +297,10 @@ export default function LibraryScene3D({ reduced = false }) {
         camera={{ position: [0, 0.25, 4.6], fov: 48 }}
         dpr={perf.dpr}
         frameloop={tabVisible && !reduced ? 'always' : 'demand'}
-        gl={{ antialias: !perf.isMobile, alpha: true, powerPreference: 'low-power' }}
+        gl={{ antialias: false, alpha: false, powerPreference: 'low-power', stencil: false }}
       >
+        <color attach="background" args={['#17131C']} />
+        <fog attach="fog" args={['#17131C', 7, 23]} />
         <LibraryArchitecture
           mouseRef={mouseRef}
           scrollRef={scrollRef}

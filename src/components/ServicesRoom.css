@@ -23,7 +23,7 @@
 }
 
 .services-room__title {
-  font-size: clamp(36px, 4.9vw, 72px);
+  font-size: clamp(32px, 4.1vw, 58px);
   max-width: 100%;
 }
 
@@ -58,10 +58,11 @@
 }
 
 .workshop-console__title {
-  font-family: var(--font-editorial);
-  font-size: clamp(28px, 3.2vw, 42px);
-  font-weight: 500;
-  line-height: 1.04;
+  font-family: var(--font-heading);
+  font-size: clamp(24px, 2.8vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
   color: var(--text-primary);
   margin-bottom: 10px;
 }
@@ -71,6 +72,52 @@
   line-height: 1.65;
   color: var(--text-muted);
   max-width: 54ch;
+}
+
+@keyframes pipelineFlow {
+  0% { transform: translate3d(-15%, 0, 0); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate3d(520%, 0, 0); opacity: 0; }
+}
+
+.workshop-pipeline {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  max-width: 54ch;
+}
+
+.workshop-pipeline__track {
+  position: relative;
+  height: 2px;
+  background: rgba(229, 201, 168, 0.16);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.workshop-pipeline__pulse {
+  display: block;
+  width: 22%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  animation: pipelineFlow 2.1s linear infinite;
+}
+
+.workshop-pipeline__nodes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.workshop-pipeline__nodes span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .workshop-console__right {
@@ -175,9 +222,10 @@
 }
 
 .lux-service-card__num {
-  font-family: var(--font-editorial);
-  font-size: 22px;
-  font-style: italic;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   color: var(--rose);
 }
 

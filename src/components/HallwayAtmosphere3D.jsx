@@ -92,8 +92,9 @@ export default function HallwayAtmosphere3D({ reduced = false, paused = false })
         camera={{ position: [0, 0, 5.5], fov: 48 }}
         dpr={perf.dpr}
         frameloop={activeLoop}
-        gl={{ antialias: false, alpha: true, powerPreference: 'low-power' }}
+        gl={{ antialias: false, alpha: false, powerPreference: 'low-power', stencil: false }}
       >
+        <color attach="background" args={['#17131C']} />
         <HallwayCameraRig mouseRef={mouseRef} reduced={reduced} />
         <ChampagneParticleLayer
           count={goldCount}

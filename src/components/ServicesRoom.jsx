@@ -21,6 +21,7 @@ import useReducedMotionPref from '../hooks/useReducedMotionPref'
 import WorkshopScene3D from './WorkshopScene3D'
 import SplitTextReveal from './SplitTextReveal'
 import MagneticButton from './MagneticButton'
+import { ScrambleText } from './ScrambleText'
 import './ServicesRoom.css'
 
 const SERVICE_ICONS = {
@@ -57,7 +58,7 @@ export default function ServicesRoom({ onInquireService }) {
               <div>
                 <div className="lux-eyebrow">
                   <span className="lux-eyebrow__line" />
-                  <span>ROOM 03 // FUTURISTIC CREATIVE WORKSHOP</span>
+                  <ScrambleText text="ROOM 03 // architecture.workshop" />
                 </div>
                 <SplitTextReveal
                   as="h1"
@@ -88,6 +89,17 @@ export default function ServicesRoom({ onInquireService }) {
                 </div>
                 <h2 className="workshop-console__title">{activeService.title}</h2>
                 <p className="workshop-console__desc">{activeService.desc}</p>
+
+                <div className="workshop-pipeline" aria-label="Service architecture pipeline">
+                  <div className="workshop-pipeline__track" aria-hidden="true">
+                    <span className="workshop-pipeline__pulse" />
+                  </div>
+                  <div className="workshop-pipeline__nodes">
+                    <span>01. {activeService.highlights[0] || 'Client UI'}</span>
+                    <span>02. {activeService.highlights[1] || 'Core Logic'}</span>
+                    <span>03. {activeService.highlights[2] || 'API / Deploy'}</span>
+                  </div>
+                </div>
               </div>
 
               <div className="workshop-console__right">

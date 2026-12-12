@@ -10,6 +10,7 @@ import {
   Briefcase,
   Check,
   Code2,
+  Copy,
   Cpu,
   Database,
   FileCode2,
@@ -38,6 +39,7 @@ import useReducedMotionPref from '../hooks/useReducedMotionPref'
 import LibraryScene3D from './LibraryScene3D'
 import SplitTextReveal from './SplitTextReveal'
 import MagneticButton from './MagneticButton'
+import { ScrambleText } from './ScrambleText'
 import './AboutRoom.css'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -78,8 +80,21 @@ const EXP_ICONS = {
 export default function AboutRoom({ onOpenDoor }) {
   const reduced = useReducedMotionPref()
   const [activeSkillCat, setActiveSkillCat] = useState('all')
+  const [dossierTab, setDossierTab] = useState('code')
+  const [copiedConfig, setCopiedConfig] = useState(false)
   const timelineRef = useRef(null)
   const spineRef = useRef(null)
+
+  const copyManifest = async () => {
+    const manifest = `export const shivansh = {\n  role: "Creative Full Stack & Shopify Developer",\n  education: "BCA Graduate (2024)",\n  frontend: ["React", "Next.js", "Remix", "Tailwind", "Polaris"],\n  backend: ["Node.js", "Express", "MongoDB", "Prisma"],\n  shopify: ["Liquid", "Theme 2.0", "Embedded Apps", "CLI"],\n  available: true,\n};`
+    try {
+      await navigator.clipboard.writeText(manifest)
+      setCopiedConfig(true)
+      setTimeout(() => setCopiedConfig(false), 1800)
+    } catch {
+      // clipboard blocked
+    }
+  }
 
   useEffect(() => {
     if (reduced || !timelineRef.current || !spineRef.current) return undefined
@@ -119,7 +134,7 @@ export default function AboutRoom({ onOpenDoor }) {
           <div className="container">
             <div className="lux-eyebrow">
               <span className="lux-eyebrow__line" />
-              <span>ROOM 01 // LUXURY CREATIVE LIBRARY</span>
+              <ScrambleText text="ROOM 01 // identity.config.ts" />
             </div>
 
             <div className="about-hero__grid">
@@ -173,31 +188,84 @@ export default function AboutRoom({ onOpenDoor }) {
                 </div>
               </div>
 
-              {/* Floating Profile Dossier Panel (Optional photo slot preserved in code) */}
+              {/* Interactive Developer Identity Console (Optional photo slot preserved in code) */}
               <motion.aside
                 className="library-dossier velvet-card"
                 aria-label="Developer dossier"
                 initial={reduced ? false : { opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, delay: 0.25 }}
+                transition={{ duration: 0.55, delay: 0.2 }}
               >
-                <div className="library-dossier__head">
-                  <BookOpen size={16} />
-                  <span>CURATED ARCHIVE // DOSSIER</span>
+                <div className="library-dossier__head library-dossier__head--tabs">
+                  <div className="library-dossier__brand">
+                    <BookOpen size={15} />
+                    <span>identity.config.ts</span>
+                  </div>
+                  <div className="library-dossier__tab-group">
+                    <button
+                      type="button"
+                      className={`dossier-tab${dossierTab === 'code' ? ' is-active' : ''}`}
+                      onClick={() => setDossierTab('code')}
+                    >
+                      Code
+                    </button>
+                    <button
+                      type="button"
+                      className={`dossier-tab${dossierTab === 'overview' ? ' is-active' : ''}`}
+                      onClick={() => setDossierTab('overview')}
+                    >
+                      Spec
+                    </button>
+                    <button
+                      type="button"
+                      className="dossier-copy-btn"
+                      onClick={copyManifest}
+                      aria-label="Copy developer manifest"
+                    >
+                      {copiedConfig ? <Check size={13} /> : <Copy size={13} />}
+                    </button>
+                  </div>
                 </div>
 
                 {/* Optional future portrait slot: drop an <img> here without altering grid */}
-                <div className="library-dossier__facts">
-                  {ABOUT_FACTS.map((fact) => (
-                    <div key={fact.label} className="library-dossier__fact">
-                      <span>{fact.label}</span>
-                      <strong>{fact.value}</strong>
-                    </div>
-                  ))}
-                </div>
+                {dossierTab === 'code' ? (
+                  <pre className="dev-code-block" aria-label="Developer manifest code">
+                    <code>
+                      <span className="code-ln">01</span>{' '}
+                      <span className="code-kw">export const</span>{' '}
+                      <span className="code-id">developer</span> = {'{\n'}
+                      <span className="code-ln">02</span>   <span className="code-key">name</span>:{' '}
+                      <span className="code-str">&quot;{SITE_META.owner}&quot;</span>,{'\n'}
+                      <span className="code-ln">03</span>   <span className="code-key">degree</span>:{' '}
+                      <span className="code-str">&quot;BCA Graduate (2024)&quot;</span>,{'\n'}
+                      <span className="code-ln">04</span>   <span className="code-key">roles</span>: [
+                      <span className="code-str">&quot;Full Stack&quot;</span>,{' '}
+                      <span className="code-str">&quot;Shopify Dev&quot;</span>,{' '}
+                      <span className="code-str">&quot;UI/UX&quot;</span>],{'\n'}
+                      <span className="code-ln">05</span>   <span className="code-key">stack</span>: [
+                      <span className="code-str">&quot;React&quot;</span>,{' '}
+                      <span className="code-str">&quot;Next.js&quot;</span>,{' '}
+                      <span className="code-str">&quot;Node&quot;</span>,{' '}
+                      <span className="code-str">&quot;Liquid&quot;</span>],{'\n'}
+                      <span className="code-ln">06</span>   <span className="code-key">status</span>:{' '}
+                      <span className="code-bool">&quot;available_for_work&quot;</span>,{'\n'}
+                      <span className="code-ln">07</span> {'};'}
+                      <span className="dev-role-cycler__cursor" aria-hidden="true" />
+                    </code>
+                  </pre>
+                ) : (
+                  <div className="library-dossier__facts">
+                    {ABOUT_FACTS.map((fact) => (
+                      <div key={fact.label} className="library-dossier__fact">
+                        <span>{fact.label}</span>
+                        <strong>{fact.value}</strong>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
                 <div className="library-dossier__note">
-                  <span>DISCIPLINES</span>
+                  <span>CORE DISCIPLINES</span>
                   <p>
                     Full Stack Engineering · Shopify Apps &amp; Themes · React Interfaces · UI/UX
                     &amp; Graphic Craft

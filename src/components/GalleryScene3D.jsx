@@ -83,29 +83,21 @@ function GalleryHall({ mouseRef, scrollRef, particleScale, reduced }) {
 
     return {
       colGeo: new THREE.BoxGeometry(0.45, 5.4, 0.45),
-      colMat: new THREE.MeshStandardMaterial({
+      colMat: new THREE.MeshLambertMaterial({
         color: '#2B2334',
         emissive: '#1D1725',
-        emissiveIntensity: 0.22,
-        roughness: 0.45,
-        metalness: 0.32,
+        emissiveIntensity: 0.28,
       }),
       frameGeo: new THREE.BoxGeometry(2.3, 1.55, 0.08),
-      frameMat: new THREE.MeshStandardMaterial({
+      frameMat: new THREE.MeshLambertMaterial({
         color: '#342A3F',
         emissive: '#E5C9A8',
-        emissiveIntensity: 0.18,
-        roughness: 0.32,
-        metalness: 0.48,
+        emissiveIntensity: 0.22,
       }),
-      spotGeo: new THREE.CylinderGeometry(0.06, 0.14, 0.24, 10),
+      spotGeo: new THREE.CylinderGeometry(0.06, 0.14, 0.24, 8),
       spotMat: new THREE.MeshBasicMaterial({ color: '#E5C9A8' }),
       floorGeo: new THREE.PlaneGeometry(16, 30),
-      floorMat: new THREE.MeshStandardMaterial({
-        color: '#17131C',
-        roughness: 0.22,
-        metalness: 0.48,
-      }),
+      floorMat: new THREE.MeshLambertMaterial({ color: '#19141F' }),
       dustGeo: dGeo,
       dustMat: new THREE.PointsMaterial({
         color: '#E5C9A8',
@@ -182,18 +174,9 @@ function GalleryHall({ mouseRef, scrollRef, particleScale, reduced }) {
 
   return (
     <group>
-      <fog attach="fog" args={['#17131C', 7, 24]} />
-      <ambientLight intensity={0.55} color="#B8A9BC" />
-      <pointLight ref={spotLightRef} position={[0, 2.8, 1.8]} intensity={6.5} color="#E5C9A8" distance={16} />
-      <pointLight position={[-3, 2.4, -7]} intensity={4.2} color="#B88C83" distance={14} />
-      <pointLight position={[3, 2.4, -12]} intensity={4.2} color="#E5C9A8" distance={14} />
-
-      <mesh
-        geometry={floorGeo}
-        material={floorMat}
-        position={[0, -2.2, -8]}
-        rotation={[-Math.PI / 2, 0, 0]}
-      />
+      <ambientLight intensity={0.85} color="#C9BACF" />
+      <pointLight ref={spotLightRef} position={[0, 2.8, 1.8]} intensity={5.2} color="#E5C9A8" distance={16} />
+      <directionalLight position={[-2, 4, -6]} intensity={1.35} color="#B88C83" />
 
       <instancedMesh ref={columnsRef} args={[colGeo, colMat, colCount]} />
       <instancedMesh ref={framesRef} args={[frameGeo, frameMat, frameCount]} />
@@ -236,8 +219,10 @@ export default function GalleryScene3D({ reduced = false }) {
         camera={{ position: [0, 0.3, 4.8], fov: 48 }}
         dpr={perf.dpr}
         frameloop={tabVisible && !reduced ? 'always' : 'demand'}
-        gl={{ antialias: !perf.isMobile, alpha: true, powerPreference: 'low-power' }}
+        gl={{ antialias: false, alpha: false, powerPreference: 'low-power', stencil: false }}
       >
+        <color attach="background" args={['#17131C']} />
+        <fog attach="fog" args={['#17131C', 7, 24]} />
         <GalleryHall
           mouseRef={mouseRef}
           scrollRef={scrollRef}

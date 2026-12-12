@@ -1,10 +1,25 @@
 import { lazy, Suspense, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Volume2, VolumeX } from 'lucide-react'
+import { Terminal, Volume2, VolumeX } from 'lucide-react'
 import { DOORS, SITE_META } from '../data/portfolioData'
 import useReducedMotionPref from '../hooks/useReducedMotionPref'
 import { studioAudio } from '../utils/studioAudio'
+import { RoleTypeCycler, ScrambleText } from './ScrambleText'
 import './DoorHallway.css'
+
+const DOOR_MODULES = {
+  about: 'about.tsx',
+  work: 'exhibits.json',
+  services: 'studio.config',
+  contact: 'dispatch.api',
+}
+
+const DEVELOPER_ROLES = [
+  'Full Stack Web Developer',
+  'Shopify App & Theme Architect',
+  'React & Next.js Engineer',
+  'Creative UI / 3D Developer',
+]
 
 const HallwayAtmosphere3D = lazy(() => import('./HallwayAtmosphere3D'))
 
@@ -13,6 +28,7 @@ export default function DoorHallway({
   onPrefetchDoor,
   soundEnabled,
   onToggleSound,
+  onOpenTerminal,
 }) {
   const reduced = useReducedMotionPref()
   const [hoveredDoor, setHoveredDoor] = useState(null)
@@ -56,18 +72,35 @@ export default function DoorHallway({
           <span className="hallway__brand-name">{SITE_META.owner}</span>
           <span className="hallway__brand-sep" aria-hidden="true">/</span>
           <span className="hallway__brand-studio">{SITE_META.brand}</span>
+          <span className="hallway__dev-status" aria-hidden="true">
+            ~/shivansh.dev $ status --available
+          </span>
         </div>
 
-        <button
-          type="button"
-          className="hallway__sound-btn"
-          onClick={onToggleSound}
-          aria-pressed={soundEnabled}
-          aria-label={soundEnabled ? 'Mute ambient sound effects' : 'Enable subtle sound effects'}
-        >
-          {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
-          <span>{soundEnabled ? 'Sound On' : 'Sound Off'}</span>
-        </button>
+        <div className="hallway__actions">
+          {onOpenTerminal && (
+            <button
+              type="button"
+              className="hallway__sound-btn"
+              onClick={onOpenTerminal}
+              aria-label="Open interactive developer terminal"
+            >
+              <Terminal size={14} />
+              <span>CLI</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            className="hallway__sound-btn"
+            onClick={onToggleSound}
+            aria-pressed={soundEnabled}
+            aria-label={soundEnabled ? 'Mute ambient sound effects' : 'Enable subtle sound effects'}
+          >
+            {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+            <span>{soundEnabled ? 'Sound On' : 'Sound Off'}</span>
+          </button>
+        </div>
       </header>
 
       {/* Center Architectural Stage */}
@@ -76,13 +109,16 @@ export default function DoorHallway({
           className="hallway__intro"
           initial={reduced ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
         >
-          <p className="hallway__concept">BEYOND THE SCREEN — ENTER MY CREATIVE WORLD</p>
+          <p className="hallway__concept">
+            <ScrambleText text="BEYOND THE SCREEN — ENTER MY CREATIVE WORLD" />
+          </p>
           <h1 className="hallway__title">STEP INTO MY WORLD</h1>
           <p className="hallway__subtitle">
             Four doors. Four experiences. One creative mind.
           </p>
+          <RoleTypeCycler roles={DEVELOPER_ROLES} />
         </motion.div>
 
         {/* Four 3D Architectural Doors */}
@@ -132,6 +168,7 @@ export default function DoorHallway({
                       <div className="door-slab__ornament">
                         <span className="door-slab__crest">{door.roman}</span>
                         <div className="door-slab__pattern" />
+                        <span className="door-slab__module">{DOOR_MODULES[door.id]}</span>
                       </div>
 
                       <div className="door-slab__handle">

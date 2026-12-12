@@ -74,30 +74,16 @@ function WorkshopEnvironment({ mouseRef, scrollRef, activeColorRef, particleScal
 
     return {
       pillarGeo: new THREE.BoxGeometry(0.28, 5.4, 0.28),
-      pillarMat: new THREE.MeshStandardMaterial({
-        color: '#251E2D',
-        roughness: 0.48,
-        metalness: 0.35,
-      }),
+      pillarMat: new THREE.MeshLambertMaterial({ color: '#251E2D' }),
       pedGeo: new THREE.CylinderGeometry(0.42, 0.52, 1.1, 8),
-      pedMat: new THREE.MeshStandardMaterial({
-        color: '#2B2233',
-        roughness: 0.42,
-        metalness: 0.38,
-      }),
+      pedMat: new THREE.MeshLambertMaterial({ color: '#2B2233' }),
       floorGeo: new THREE.PlaneGeometry(16, 28),
-      floorMat: new THREE.MeshStandardMaterial({
-        color: '#18131E',
-        roughness: 0.35,
-        metalness: 0.35,
-      }),
+      floorMat: new THREE.MeshLambertMaterial({ color: '#18131E' }),
       artGeo: new THREE.OctahedronGeometry(0.95, 0),
-      artMat: new THREE.MeshStandardMaterial({
+      artMat: new THREE.MeshLambertMaterial({
         color: '#2E2438',
         emissive: '#B88C83',
-        emissiveIntensity: 0.32,
-        metalness: 0.48,
-        roughness: 0.26,
+        emissiveIntensity: 0.36,
         flatShading: true,
       }),
       wireGeo: new THREE.IcosahedronGeometry(1.22, 1),
@@ -203,17 +189,9 @@ function WorkshopEnvironment({ mouseRef, scrollRef, activeColorRef, particleScal
 
   return (
     <group>
-      <fog attach="fog" args={['#17131C', 6, 22]} />
-      <ambientLight intensity={0.42} color="#A69AA8" />
-      <pointLight position={[2.2, 2.8, 1]} intensity={4.2} color="#E5C9A8" distance={15} />
-      <pointLight position={[-3, 2, -7.5]} intensity={3.2} color="#B88C83" distance={13} />
-
-      <mesh
-        geometry={floorGeo}
-        material={floorMat}
-        position={[0, -2.2, -7]}
-        rotation={[-Math.PI / 2, 0, 0]}
-      />
+      <ambientLight intensity={0.85} color="#C9BACF" />
+      <directionalLight position={[2.2, 4, 2]} intensity={1.55} color="#E5C9A8" />
+      <pointLight position={[-2.5, 2, -6]} intensity={2.8} color="#B88C83" distance={14} />
 
       <instancedMesh ref={pillarsRef} args={[pillarGeo, pillarMat, pillarCount]} />
       <instancedMesh ref={pedestalsRef} args={[pedGeo, pedMat, pedestalCount]} />
@@ -270,8 +248,10 @@ export default function WorkshopScene3D({ activeColor = '#E5C9A8', reduced = fal
         camera={{ position: [0, 0.25, 4.9], fov: 48 }}
         dpr={perf.dpr}
         frameloop={tabVisible && !reduced ? 'always' : 'demand'}
-        gl={{ antialias: !perf.isMobile, alpha: true, powerPreference: 'low-power' }}
+        gl={{ antialias: false, alpha: false, powerPreference: 'low-power', stencil: false }}
       >
+        <color attach="background" args={['#17131C']} />
+        <fog attach="fog" args={['#17131C', 6, 22]} />
         <WorkshopEnvironment
           mouseRef={mouseRef}
           scrollRef={scrollRef}

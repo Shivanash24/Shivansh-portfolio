@@ -81,27 +81,15 @@ function PrivateLoungeInterior({ mouseRef, scrollRef, particleScale, reduced }) 
     eGeo.setAttribute('position', new THREE.BufferAttribute(ePos, 3))
 
     return {
-      archGeo: new THREE.TorusGeometry(4.6, 0.08, 8, 48, Math.PI),
-      archMat: new THREE.MeshStandardMaterial({
-        color: '#2A2133',
-        roughness: 0.65,
-        metalness: 0.25,
-      }),
-      lampGeo: new THREE.SphereGeometry(0.18, 12, 12),
+      archGeo: new THREE.TorusGeometry(4.6, 0.08, 6, 36, Math.PI),
+      archMat: new THREE.MeshLambertMaterial({ color: '#2A2133' }),
+      lampGeo: new THREE.SphereGeometry(0.18, 8, 8),
       lampMat: new THREE.MeshBasicMaterial({ color: '#E5C9A8' }),
-      tableGeo: new THREE.CylinderGeometry(0.55, 0.42, 1.35, 16),
-      tableMat: new THREE.MeshStandardMaterial({
-        color: '#211B27',
-        roughness: 0.45,
-        metalness: 0.35,
-      }),
+      tableGeo: new THREE.CylinderGeometry(0.55, 0.42, 1.35, 10),
+      tableMat: new THREE.MeshLambertMaterial({ color: '#211B27' }),
       floorGeo: new THREE.PlaneGeometry(16, 26),
-      floorMat: new THREE.MeshStandardMaterial({
-        color: '#17131C',
-        roughness: 0.48,
-        metalness: 0.25,
-      }),
-      sculptGeo: new THREE.TorusKnotGeometry(0.95, 0.2, 84, 14),
+      floorMat: new THREE.MeshLambertMaterial({ color: '#17131C' }),
+      sculptGeo: new THREE.TorusKnotGeometry(0.95, 0.2, 64, 10),
       sculptMat: new THREE.MeshBasicMaterial({
         color: '#E5C9A8',
         wireframe: true,
@@ -192,18 +180,9 @@ function PrivateLoungeInterior({ mouseRef, scrollRef, particleScale, reduced }) 
 
   return (
     <group>
-      <fog attach="fog" args={['#17131C', 5, 20]} />
-      <ambientLight intensity={0.45} color="#A69AA8" />
-      <pointLight position={[-3.4, 0.2, -2.4]} intensity={3.8} color="#E5C9A8" distance={11} />
-      <pointLight position={[3.4, 0.2, -2.4]} intensity={3.8} color="#B88C83" distance={11} />
-      <pointLight position={[0, 2.2, -7]} intensity={3.2} color="#E5C9A8" distance={14} />
-
-      <mesh
-        geometry={floorGeo}
-        material={floorMat}
-        position={[0, -2.1, -6]}
-        rotation={[-Math.PI / 2, 0, 0]}
-      />
+      <ambientLight intensity={0.85} color="#C9BACF" />
+      <directionalLight position={[0, 3.5, 2]} intensity={1.55} color="#E5C9A8" />
+      <pointLight position={[0, 1.8, -5]} intensity={3.2} color="#B88C83" distance={14} />
 
       <instancedMesh ref={archesRef} args={[archGeo, archMat, archCount]} />
       <instancedMesh ref={lampsRef} args={[lampGeo, lampMat, lampCount]} />
@@ -248,8 +227,10 @@ export default function LoungeScene3D({ reduced = false }) {
         camera={{ position: [0, 0.2, 5.0], fov: 48 }}
         dpr={perf.dpr}
         frameloop={tabVisible && !reduced ? 'always' : 'demand'}
-        gl={{ antialias: !perf.isMobile, alpha: true, powerPreference: 'low-power' }}
+        gl={{ antialias: false, alpha: false, powerPreference: 'low-power', stencil: false }}
       >
+        <color attach="background" args={['#17131C']} />
+        <fog attach="fog" args={['#17131C', 5, 20]} />
         <PrivateLoungeInterior
           mouseRef={mouseRef}
           scrollRef={scrollRef}

@@ -26,8 +26,8 @@ export function getPerformanceProfile() {
     isMobile,
     isTablet,
     isLowPower,
-    dpr: isMobile ? [1, 1.2] : isLowPower ? [1, 1.35] : [1, 1.6],
-    particleScale: isMobile ? 0.35 : isTablet ? 0.65 : isLowPower ? 0.6 : 1,
+    dpr: isMobile ? 1 : isLowPower ? [1, 1.05] : [1, 1.15],
+    particleScale: isMobile ? 0.3 : isTablet ? 0.55 : isLowPower ? 0.5 : 0.8,
     allowHeavyMotion: !reduced && !isMobile,
   }
 }

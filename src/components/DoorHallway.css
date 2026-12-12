@@ -16,7 +16,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 1;
+  z-index: 0;
 }
 
 .hallway__ceiling-glow {
@@ -107,6 +107,31 @@
   color: var(--text-muted);
 }
 
+.hallway__dev-status {
+  margin-left: 8px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(229, 201, 168, 0.16);
+  background: rgba(33, 27, 39, 0.85);
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.hallway__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 960px) {
+  .hallway__dev-status {
+    display: none;
+  }
+}
+
 @media (max-width: 560px) {
   .hallway__brand-sep,
   .hallway__brand-studio {
@@ -126,9 +151,20 @@
   color: var(--text-muted);
   font-family: var(--font-tech);
   font-size: 11px;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+@media (max-width: 460px) {
+  .hallway__sound-btn[aria-pressed] span {
+    display: none;
+  }
+  .hallway__sound-btn {
+    padding: 0 11px;
+  }
 }
 
 .hallway__sound-btn:hover {
@@ -179,11 +215,11 @@
 }
 
 .hallway__title {
-  font-family: var(--font-editorial);
-  font-size: clamp(34px, 5vw, 68px);
-  font-weight: 500;
-  line-height: 0.98;
-  letter-spacing: 0.04em;
+  font-family: 'Syne', var(--font-heading);
+  font-size: clamp(28px, 4.4vw, 60px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
   color: var(--text-primary);
 }
 
@@ -256,7 +292,7 @@
   }
 
   .door-frame {
-    aspect-ratio: 3 / 3.65;
+    aspect-ratio: 3 / 3.35;
     padding: 8px 8px 0;
     border-radius: 12px 12px 3px 3px;
   }
@@ -418,11 +454,29 @@
 }
 
 .door-slab__crest {
-  font-family: var(--font-editorial);
-  font-size: 20px;
-  font-style: italic;
-  color: rgba(229, 201, 168, 0.5);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: rgba(229, 201, 168, 0.52);
   transition: color 0.35s ease, transform 0.45s var(--ease-lux);
+}
+
+.door-slab__module {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: rgba(229, 201, 168, 0.46);
+  padding: 4px 9px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(229, 201, 168, 0.14);
+  background: rgba(23, 19, 28, 0.55);
+  transition: border-color 0.3s ease, color 0.3s ease;
+}
+
+.door-bay.is-hovered .door-slab__module {
+  border-color: rgba(229, 201, 168, 0.42);
+  color: var(--gold);
 }
 
 .door-bay.is-hovered .door-slab__crest {
@@ -531,10 +585,11 @@
 }
 
 .door-caption__title {
-  font-family: var(--font-editorial);
-  font-size: clamp(20px, 2vw, 26px);
-  font-weight: 500;
-  line-height: 1.1;
+  font-family: var(--font-heading);
+  font-size: clamp(19px, 1.8vw, 24px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   color: var(--text-primary);
   transition: color 0.3s ease;
 }

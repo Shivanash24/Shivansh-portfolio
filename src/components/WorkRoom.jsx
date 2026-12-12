@@ -5,12 +5,14 @@ import { ARCHIVE_PROJECTS, FEATURED_PROJECTS } from '../data/portfolioData'
 import useReducedMotionPref from '../hooks/useReducedMotionPref'
 import GalleryScene3D from './GalleryScene3D'
 import SplitTextReveal from './SplitTextReveal'
+import { ScrambleText } from './ScrambleText'
 import ProjectModal from './ProjectModal'
 import './WorkRoom.css'
 
 function ExhibitionScreen({ project, isHovered, reduced }) {
   const screenRef = useRef(null)
   const imgRef = useRef(null)
+  const monitorRef = useRef(null)
   const [scrollDist, setScrollDist] = useState(0)
 
   useEffect(() => {
@@ -25,9 +27,28 @@ function ExhibitionScreen({ project, isHovered, reduced }) {
 
   const targetOffset = !reduced && isHovered && scrollDist > 0 ? -Math.min(scrollDist, 420) : 0
 
+  const onTiltMove = (e) => {
+    if (reduced || !monitorRef.current) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    const nx = (e.clientX - rect.left) / rect.width - 0.5
+    const ny = (e.clientY - rect.top) / rect.height - 0.5
+    monitorRef.current.style.transform = `rotateY(${(nx * 10).toFixed(2)}deg) rotateX(${(-ny * 7).toFixed(2)}deg)`
+  }
+
+  const onTiltLeave = () => {
+    if (monitorRef.current) {
+      monitorRef.current.style.transform = ''
+    }
+  }
+
   return (
-    <div className="work-stage" data-cursor-label="INSPECT EXHIBIT">
-      <div className="work-monitor">
+    <div
+      className="work-stage"
+      data-cursor-label="INSPECT EXHIBIT"
+      onMouseMove={onTiltMove}
+      onMouseLeave={onTiltLeave}
+    >
+      <div className="work-monitor" ref={monitorRef}>
         <div className="work-monitor__body">
           <div className="work-monitor__chrome" aria-hidden="true">
             <span />
@@ -38,6 +59,9 @@ function ExhibitionScreen({ project, isHovered, reduced }) {
                 ? project.liveUrl.replace('https://', '')
                 : project.title.toLowerCase().replace(/\s+/g, '-')}
             </div>
+            <em className="work-monitor__ping">
+              {project.liveUrl ? '200 OK' : 'BUILD'}
+            </em>
           </div>
 
           <motion.div
@@ -153,7 +177,7 @@ export default function WorkRoom() {
             <div>
               <div className="lux-eyebrow">
                 <span className="lux-eyebrow__line" />
-                <span>ROOM 02 // INTERACTIVE DIGITAL ART GALLERY</span>
+                <ScrambleText text="ROOM 02 // exhibits.gallery.ts" />
               </div>
               <SplitTextReveal
                 as="h1"

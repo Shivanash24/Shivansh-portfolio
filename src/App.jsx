@@ -132,6 +132,7 @@ export default function App() {
           onPrefetchDoor={prefetchDoor}
           soundEnabled={soundEnabled}
           onToggleSound={toggleSound}
+          onOpenTerminal={() => setTerminalOpen(true)}
         />
       ) : (
         <RoomShell

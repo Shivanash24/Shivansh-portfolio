@@ -16,6 +16,7 @@ import useReducedMotionPref from '../hooks/useReducedMotionPref'
 import LoungeScene3D from './LoungeScene3D'
 import SplitTextReveal from './SplitTextReveal'
 import MagneticButton from './MagneticButton'
+import { ScrambleText } from './ScrambleText'
 import './ContactRoom.css'
 
 // Replace with your live EmailJS credentials when deploying
@@ -139,7 +140,7 @@ export default function ContactRoom({ preselectedService = '', onServiceChange }
           <div className="contact-room__head">
             <div className="lux-eyebrow">
               <span className="lux-eyebrow__line" />
-              <span>ROOM 04 // LUXURY PRIVATE LOUNGE</span>
+              <ScrambleText text="ROOM 04 // dispatch.endpoint.ts" />
             </div>
 
             <SplitTextReveal
@@ -328,6 +329,16 @@ export default function ContactRoom({ preselectedService = '', onServiceChange }
 
                   <input type="hidden" name="subject" value={`${projectType} (${formData.budget})`} />
                   <input type="hidden" name="to_name" value="Shivansh" />
+
+                  <div className="contact-dispatch-preview" aria-live="polite">
+                    <span className="dispatch-method">POST /inquiry</span>
+                    <span className="dispatch-payload">
+                      service: &quot;{projectType}&quot; · budget: &quot;{formData.budget}&quot;
+                    </span>
+                    <span className={`dispatch-state${formData.name && formData.email && formData.message ? ' is-ready' : ''}`}>
+                      {formData.name && formData.email && formData.message ? 'READY' : 'DRAFT'}
+                    </span>
+                  </div>
 
                   <div className="contact-room__actions">
                     <MagneticButton

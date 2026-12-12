@@ -23,7 +23,7 @@
 }
 
 .work-room__title {
-  font-size: clamp(36px, 4.9vw, 72px);
+  font-size: clamp(32px, 4.1vw, 58px);
   max-width: 100%;
 }
 
@@ -129,10 +129,11 @@
 }
 
 .work-card__title {
-  font-family: var(--font-editorial);
-  font-size: clamp(32px, 3.6vw, 50px);
-  font-weight: 500;
-  line-height: 1.02;
+  font-family: var(--font-heading);
+  font-size: clamp(28px, 3.2vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.06;
   color: var(--text-primary);
 }
 
@@ -269,6 +270,19 @@
   text-overflow: ellipsis;
 }
 
+.work-monitor__ping {
+  margin-left: auto;
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  color: #8DE0B2;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(141, 224, 178, 0.25);
+  background: rgba(141, 224, 178, 0.08);
+}
+
 .work-monitor__screen {
   position: relative;
   aspect-ratio: 16 / 10;
@@ -376,9 +390,10 @@
 }
 
 .work-archive-card h3 {
-  font-family: var(--font-editorial);
-  font-size: 28px;
-  font-weight: 500;
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
 }
 

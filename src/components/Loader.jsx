@@ -44,15 +44,18 @@ export default function Loader({ onComplete }) {
           aria-hidden="true"
         >
           <div className="lux-loader__inner">
-            <span className="lux-loader__kicker">BEYOND THE SCREEN</span>
-            <h2 className="lux-loader__name">Shivansh Pareek</h2>
+            <span className="lux-loader__kicker">&gt;_ BOOTING STUDIO ENVIRONMENT</span>
+            <h2 className="lux-loader__name">shivansh.dev</h2>
             <div className="lux-loader__bar">
               <div
                 className="lux-loader__fill"
                 style={{ transform: `scaleX(${progress / 100})` }}
               />
             </div>
-            <span className="lux-loader__pct">{String(progress).padStart(2, '0')}%</span>
+            <span className="lux-loader__pct">
+              {progress < 50 ? 'mounting 3D scenes...' : progress < 95 ? 'compiling modules...' : 'ready'}{' '}
+              [{String(progress).padStart(2, '0')}%]
+            </span>
           </div>
         </motion.div>
       )}

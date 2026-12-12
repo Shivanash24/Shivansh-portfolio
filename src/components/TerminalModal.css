@@ -2,8 +2,7 @@
   position: fixed;
   inset: 0;
   z-index: 160;
-  background: rgba(17, 13, 22, 0.85);
-  backdrop-filter: blur(14px);
+  background: rgba(17, 13, 22, 0.94);
   display: grid;
   place-items: center;
   padding: 20px;

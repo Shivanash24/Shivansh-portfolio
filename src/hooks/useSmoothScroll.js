@@ -1,54 +1,35 @@
 import { useEffect } from 'react'
-import Lenis from '@studio-freight/lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(ScrollTrigger)
 
+/**
+ * Keeps GSAP ScrollTrigger synchronized with native browser compositor scrolling
+ * (zero JS wheel-hijacking lag or idle ticker loops).
+ */
 export default function useSmoothScroll(disabled = false) {
   useEffect(() => {
     if (disabled) return undefined
-
-    const lenis = new Lenis({
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      direction: 'vertical',
-      gestureDirection: 'vertical',
-      smooth: true,
-      mouseMultiplier: 1,
-      smoothTouch: false,
-      touchMultiplier: 1.8,
-    })
-
-    window.__lenis = lenis
-    lenis.on('scroll', ScrollTrigger.update)
-
-    const updateLenis = (time) => {
-      lenis.raf(time * 1000)
-    }
-
-    gsap.ticker.add(updateLenis)
-    gsap.ticker.lagSmoothing(0)
 
     const handleAnchorClick = (e) => {
       const target = e.target.closest('a[href^="#"]')
       if (!target) return
       const href = target.getAttribute('href')
-      if (!href || href === '#') return
+      if (!href || href === '#' || href.startsWith('#/')) return
       const el = document.querySelector(href)
       if (el) {
         e.preventDefault()
-        lenis.scrollTo(el, { offset: -20 })
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' })
       }
     }
 
     document.addEventListener('click', handleAnchorClick)
+    const id = requestAnimationFrame(() => ScrollTrigger.refresh())
 
     return () => {
+      cancelAnimationFrame(id)
       document.removeEventListener('click', handleAnchorClick)
-      gsap.ticker.remove(updateLenis)
-      lenis.destroy()
-      delete window.__lenis
     }
   }, [disabled])
 }

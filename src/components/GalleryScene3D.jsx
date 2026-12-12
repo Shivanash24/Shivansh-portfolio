@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { usePerformanceProfile, useTabVisible } from '../utils/performanceManager'
+import { usePerformanceProfile } from '../utils/performanceManager'
 
 function seeded(n) {
   const x = Math.sin(n * 91.345 + 17.13) * 43758.5453
@@ -186,43 +186,64 @@ function GalleryHall({ mouseRef, scrollRef, particleScale, reduced }) {
   )
 }
 
-export default function GalleryScene3D({ reduced = false }) {
-  const perf = usePerformanceProfile()
-  const tabVisible = useTabVisible()
-  const mouseRef = useRef({ x: 0, y: 0 })
-  const scrollRef = useRef(0)
+function GalleryDemandDriver({ mouseRef, scrollRef, reduced, isMobile }) {
+  const { invalidate } = useThree()
 
   useEffect(() => {
     const onScroll = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight
       scrollRef.current = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
+      invalidate()
     }
     const onMove = (e) => {
-      if (perf.isMobile) return
+      if (isMobile || reduced) return
       mouseRef.current.x = (e.clientX / window.innerWidth) * 2 - 1
       mouseRef.current.y = -((e.clientY / window.innerHeight) * 2 - 1)
+      invalidate()
     }
 
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('mousemove', onMove, { passive: true })
     onScroll()
 
+    let ticks = 0
+    const burst = window.setInterval(() => {
+      invalidate()
+      ticks += 1
+      if (ticks >= 14 || reduced) clearInterval(burst)
+    }, 45)
+
     return () => {
+      clearInterval(burst)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('mousemove', onMove)
     }
-  }, [perf.isMobile])
+  }, [invalidate, mouseRef, scrollRef, reduced, isMobile])
+
+  return null
+}
+
+export default function GalleryScene3D({ reduced = false }) {
+  const perf = usePerformanceProfile()
+  const mouseRef = useRef({ x: 0, y: 0 })
+  const scrollRef = useRef(0)
 
   return (
     <div className="room-3d-backdrop" aria-hidden="true">
       <Canvas
         camera={{ position: [0, 0.3, 4.8], fov: 48 }}
         dpr={perf.dpr}
-        frameloop={tabVisible && !reduced ? 'always' : 'demand'}
+        frameloop="demand"
         gl={{ antialias: false, alpha: false, powerPreference: 'low-power', stencil: false }}
       >
         <color attach="background" args={['#17131C']} />
         <fog attach="fog" args={['#17131C', 7, 24]} />
+        <GalleryDemandDriver
+          mouseRef={mouseRef}
+          scrollRef={scrollRef}
+          reduced={reduced}
+          isMobile={perf.isMobile}
+        />
         <GalleryHall
           mouseRef={mouseRef}
           scrollRef={scrollRef}

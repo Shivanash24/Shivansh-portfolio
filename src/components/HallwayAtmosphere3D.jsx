@@ -130,15 +130,15 @@ export default function HallwayAtmosphere3D({ reduced = false, paused = false })
     return () => window.removeEventListener('mousemove', onMove)
   }, [reduced, perf.isMobile])
 
-  const goldCount = Math.round(520 * perf.particleScale)
-  const roseCount = Math.round(240 * perf.particleScale)
+  const goldCount = Math.round(240 * perf.particleScale)
+  const roseCount = Math.round(110 * perf.particleScale)
   const activeLoop = tabVisible && !paused && !reduced ? 'always' : 'demand'
 
   return (
     <div className="hallway-3d-canvas" aria-hidden="true">
       <Canvas
         camera={{ position: [0, 0, 5.5], fov: 48 }}
-        dpr={perf.dpr}
+        dpr={1}
         frameloop={activeLoop}
         gl={{ antialias: false, alpha: false, powerPreference: 'low-power', stencil: false }}
       >

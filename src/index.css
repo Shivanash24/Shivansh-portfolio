@@ -330,11 +330,9 @@ ol {
   display: grid;
   place-items: center;
   transition:
-    width 0.28s var(--ease-lux),
-    height 0.28s var(--ease-lux),
-    background-color 0.25s ease,
-    border-color 0.25s ease,
-    opacity 0.25s ease;
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease;
 }
 
 .custom-cursor-ring.is-hovering {

@@ -54,6 +54,18 @@ export default function App() {
   useSmoothScroll(reduced || !activeDoor)
 
   useEffect(() => {
+    const warm = () => {
+      Object.values(roomLoaders).forEach((load) => load?.())
+    }
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(warm, { timeout: 2200 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const timer = window.setTimeout(warm, 1400)
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  useEffect(() => {
     const syncFromHistory = () => {
       const next = parseDoorFromHash()
       setIsExitingRoom(false)

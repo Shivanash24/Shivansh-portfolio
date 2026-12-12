@@ -9,7 +9,7 @@ import { ScrambleText } from './ScrambleText'
 import ProjectModal from './ProjectModal'
 import './WorkRoom.css'
 
-function ExhibitionScreen({ project, isHovered, reduced }) {
+function ExhibitionScreen({ project, isHovered, reduced, eager = false }) {
   const screenRef = useRef(null)
   const imgRef = useRef(null)
   const monitorRef = useRef(null)
@@ -77,7 +77,7 @@ function ExhibitionScreen({ project, isHovered, reduced }) {
               src={project.image}
               alt={`${project.title} live preview`}
               className="work-monitor__img"
-              loading="lazy"
+              loading={eager ? 'eager' : 'lazy'}
               decoding="async"
               onLoad={() => {
                 if (screenRef.current && imgRef.current) {
@@ -274,6 +274,7 @@ export default function WorkRoom() {
                         project={project}
                         isHovered={hoveredId === project.id}
                         reduced={reduced}
+                        eager={index === 0}
                       />
                     </div>
                   </div>

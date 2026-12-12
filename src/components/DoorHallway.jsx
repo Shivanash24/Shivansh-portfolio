@@ -14,6 +14,13 @@ const DOOR_MODULES = {
   contact: 'dispatch.api',
 }
 
+const ROOM_SHORT = {
+  about: 'LIBRARY',
+  work: 'GALLERY',
+  services: 'WORKSHOP',
+  contact: 'LOUNGE',
+}
+
 const DEVELOPER_ROLES = [
   'Full Stack Web Developer',
   'Shopify App & Theme Architect',
@@ -78,6 +85,52 @@ function DoorSchematic({ doorId }) {
   )
 }
 
+function DoorRoomInterior({ doorId, num }) {
+  return (
+    <div className={`door-room door-room--${doorId}`} aria-hidden="true">
+      <div className="door-room__spotlight" />
+      <div className="door-room__wall door-room__wall--left" />
+      <div className="door-room__wall door-room__wall--right" />
+      <div className="door-room__floor">
+        <span className="door-room__runner" />
+      </div>
+
+      {/* Room-Specific Architectural Focal Point */}
+      <div className="door-room__center">
+        {doorId === 'about' && (
+          <div className="mini-library">
+            <span className="mini-library__orbit" />
+            <span className="mini-library__core" />
+          </div>
+        )}
+        {doorId === 'work' && (
+          <div className="mini-gallery">
+            <span className="mini-gallery__frame mini-gallery__frame--side" />
+            <span className="mini-gallery__frame mini-gallery__frame--main" />
+            <span className="mini-gallery__frame mini-gallery__frame--side" />
+          </div>
+        )}
+        {doorId === 'services' && (
+          <div className="mini-workshop">
+            <span className="mini-workshop__ring" />
+            <span className="mini-workshop__prism" />
+          </div>
+        )}
+        {doorId === 'contact' && (
+          <div className="mini-lounge">
+            <span className="mini-lounge__arch" />
+            <span className="mini-lounge__lamp" />
+          </div>
+        )}
+      </div>
+
+      <span className="door-room__label">
+        {num} // {ROOM_SHORT[doorId]}
+      </span>
+    </div>
+  )
+}
+
 const HallwayAtmosphere3D = lazy(() => import('./HallwayAtmosphere3D'))
 
 export default function DoorHallway({
@@ -90,44 +143,32 @@ export default function DoorHallway({
   const reduced = useReducedMotionPref()
   const [hoveredDoor, setHoveredDoor] = useState(null)
   const [openingDoor, setOpeningDoor] = useState(null)
-  const hallwayRef = useRef(null)
+  const stageRef = useRef(null)
   const timerRef = useRef(0)
 
   useEffect(() => {
-    if (reduced) return undefined
-    const el = hallwayRef.current
-    if (!el) return undefined
+    return () => clearTimeout(timerRef.current)
+  }, [])
 
-    let rafId = 0
-    let tx = 0
-    let ty = 0
-
-    const onMove = (e) => {
-      tx = ((e.clientX / window.innerWidth) - 0.5) * 2
-      ty = ((e.clientY / window.innerHeight) - 0.5) * 2
-      if (!rafId) {
-        rafId = requestAnimationFrame(() => {
-          el.style.setProperty('--hx', tx.toFixed(3))
-          el.style.setProperty('--hy', ty.toFixed(3))
-          rafId = 0
-        })
-      }
-    }
-
-    window.addEventListener('mousemove', onMove, { passive: true })
-    return () => {
-      window.removeEventListener('mousemove', onMove)
-      if (rafId) cancelAnimationFrame(rafId)
-    }
-  }, [reduced])
-
-  const handleOpen = (doorId) => {
+  const handleOpen = (doorId, e) => {
     if (openingDoor) return
     onPrefetchDoor?.(doorId)
+
+    // Aim the camera walk-through zoom straight into the clicked door frame
+    if (stageRef.current && e?.currentTarget) {
+      const stageRect = stageRef.current.getBoundingClientRect()
+      const frame = e.currentTarget.querySelector('.door-frame') || e.currentTarget
+      const doorRect = frame.getBoundingClientRect()
+      const ox = (((doorRect.left + doorRect.width / 2) - stageRect.left) / stageRect.width) * 100
+      const oy = (((doorRect.top + doorRect.height * 0.56) - stageRect.top) / stageRect.height) * 100
+      stageRef.current.style.setProperty('--enter-ox', `${ox.toFixed(1)}%`)
+      stageRef.current.style.setProperty('--enter-oy', `${oy.toFixed(1)}%`)
+    }
+
     setOpeningDoor(doorId)
     studioAudio.playDoorOpen()
 
-    const delay = reduced ? 140 : 820
+    const delay = reduced ? 120 : 760
     clearTimeout(timerRef.current)
     timerRef.current = window.setTimeout(() => {
       onEnterDoor(doorId)
@@ -136,7 +177,6 @@ export default function DoorHallway({
 
   return (
     <section
-      ref={hallwayRef}
       className={`hallway${openingDoor ? ' is-entering' : ''}`}
       aria-label="Entrance Hallway — Choose a door"
     >
@@ -145,7 +185,7 @@ export default function DoorHallway({
         <HallwayAtmosphere3D reduced={reduced} paused={Boolean(openingDoor)} />
       </Suspense>
 
-      {/* Architectural CAD Grid & Pre-Feathered Lighting */}
+      {/* Static Architectural CAD Grid & Pre-Feathered Lighting */}
       <div className="hallway__blueprint" aria-hidden="true" />
       <div className="hallway__ceiling-glow" aria-hidden="true" />
       <div className="hallway__floor" aria-hidden="true">
@@ -192,12 +232,12 @@ export default function DoorHallway({
       </header>
 
       {/* Center Architectural Stage */}
-      <div className="hallway__stage">
+      <div className="hallway__stage" ref={stageRef}>
         <motion.div
           className="hallway__intro"
           initial={reduced ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         >
           <p className="hallway__concept">
             <ScrambleText text="BEYOND THE SCREEN — ENTER MY CREATIVE WORLD" />
@@ -241,11 +281,11 @@ export default function DoorHallway({
                   onPrefetchDoor?.(door.id)
                 }}
                 onBlur={() => setHoveredDoor(null)}
-                onClick={() => handleOpen(door.id)}
+                onClick={(e) => handleOpen(door.id, e)}
                 aria-label={`${door.doorLabel}: ${door.roomName}. Click to open.`}
-                initial={reduced ? false : { opacity: 0, y: 22 }}
+                initial={reduced ? false : { opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.06 + idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.5, delay: 0.05 + idx * 0.04, ease: [0.16, 1, 0.3, 1] }}
               >
                 <div className="door-frame">
                   <div className="door-frame__lintel" aria-hidden="true">
@@ -253,10 +293,9 @@ export default function DoorHallway({
                     <span className="door-frame__roman">{door.num} // {door.roman}</span>
                   </div>
 
-                  {/* Interior Threshold Light */}
+                  {/* Miniature 3D Architectural Room Revealed Behind Open Door */}
                   <div className="door-cavity" aria-hidden="true">
-                    <div className="door-cavity__glow" />
-                    <span className="door-cavity__hint">ENTERING {door.num}</span>
+                    <DoorRoomInterior doorId={door.id} num={door.num} />
                   </div>
 
                   {/* Physical Hinged 3D Door Slab with Live Dev Schematic */}
@@ -300,7 +339,7 @@ export default function DoorHallway({
           className="hallway__footer-bar"
           initial={reduced ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.55, delay: 0.35 }}
+          transition={{ duration: 0.5, delay: 0.3 }}
         >
           <span className="hallway__hud-meta">BUILD // REACT · NEXT · SHOPIFY · 3D</span>
           <div className="hallway__footer-hint">
@@ -312,8 +351,8 @@ export default function DoorHallway({
         </motion.div>
       </div>
 
-      {/* Warm Champagne Threshold Transition Veil */}
-      <div className={`hallway__light-transition${openingDoor ? ' is-active' : ''}`} aria-hidden="true" />
+      {/* Smooth Dark-Plum Crossfade Veil After Stepping Through Doorway */}
+      <div className={`hallway__room-veil${openingDoor ? ' is-active' : ''}`} aria-hidden="true" />
     </section>
   )
 }

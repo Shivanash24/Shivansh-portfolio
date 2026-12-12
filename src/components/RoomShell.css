@@ -324,7 +324,7 @@
   right: 10px;
   bottom: 0;
   border-radius: 6px 6px 2px 2px;
-  background: radial-gradient(circle at 50% 45%, #F6E4CC 0%, #E5C9A8 34%, #4B3840 82%, #1A1420 100%);
+  background: radial-gradient(circle at 50% 38%, #342640 0%, #1E1628 55%, #120D18 100%);
   overflow: hidden;
   display: grid;
   place-items: center;
@@ -333,13 +333,13 @@
 .portal-door__glow {
   position: absolute;
   inset: -15%;
-  background: radial-gradient(circle, rgba(242, 222, 195, 0.9) 0%, rgba(229, 201, 168, 0.35) 48%, transparent 74%);
-  opacity: 0.28;
-  transition: opacity 0.4s ease;
+  background: radial-gradient(circle at 50% 25%, rgba(229, 201, 168, 0.38) 0%, rgba(184, 140, 131, 0.14) 48%, transparent 74%);
+  opacity: 0.35;
+  transition: opacity 0.35s ease;
 }
 
 .portal-door:hover .portal-door__glow {
-  opacity: 0.6;
+  opacity: 0.68;
 }
 
 .portal-door.is-opening .portal-door__glow {
@@ -352,8 +352,12 @@
   font-family: var(--font-mono);
   font-size: 9px;
   letter-spacing: 0.16em;
-  color: #17131C;
-  font-weight: 700;
+  color: var(--gold);
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(229, 201, 168, 0.35);
+  background: rgba(23, 19, 28, 0.85);
+  font-weight: 600;
   opacity: 0;
   transition: opacity 0.25s ease;
 }
